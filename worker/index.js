@@ -44,7 +44,7 @@ export default {
     // Fetch live Instagram & Page insights (views, viewers, likes, comments, interactions)
     if (request.method === 'GET' && url.pathname === '/api/meta/insights') {
       const userId = url.searchParams.get('userId') || 'default';
-      const stored = await env.EDS_AGENT_KV.get(meta_token: + userId, { type: 'json' });
+      const stored = await env.EDS_AGENT_KV.get('meta_token:' + userId, { type: 'json' });
       if (!stored?.access_token) {
         return new Response(JSON.stringify({ error: 'Meta account not connected' }), {
           status: 401,
