@@ -69,6 +69,83 @@ export default {
       return new Response('OK', { status: 200 });
     }
 
+        // 2.5 Exchange Meta OAuth authorization code for a real long-lived access token
+    if (request.method === 'POST' && url.pathname === '/api/oauth/meta/exchange') {
+      try {
+        const { code, redirectUri } = await request.json();
+        if (!code) {
+          return new Response(JSON.stringify({ error: 'Missing OAuth code' }), {
+            status: 400,
+            headers: corsHeaders()
+          });
+        }
+
+        const appId = env.META_APP_ID;
+        const appSecret = env.META_APP_SECRET;
+        const finalRedirectUri = redirectUri || 'https://c2c.eds-360.com/';
+
+        // Step 1: Exchange code for short-lived User Access Token
+        const tokenUrl = new URL('https://graph.facebook.com/v20.0/oauth/access_token');
+        tokenUrl.searchParams.set('client_id', appId);
+        tokenUrl.searchParams.set('client_secret', appSecret);
+        tokenUrl.searchParams.set('redirect_uri', finalRedirectUri);
+        tokenUrl.searchParams.set('code', code);
+
+        const shortRes = await fetch(tokenUrl.toString(), { method: 'GET' });
+        const shortData = await shortRes.json();
+
+        if (!shortRes.ok || !shortData.access_token) {
+          return new Response(
+            JSON.stringify({ error: 'Failed to exchange code', details: shortData }),
+            { status: 400, headers: corsHeaders() }
+          );
+        }
+
+        // Step 2: Upgrade to long-lived (~60-day) token
+        const longUrl = new URL('https://graph.facebook.com/v20.0/oauth/access_token');
+        longUrl.searchParams.set('grant_type', 'fb_exchange_token');
+        longUrl.searchParams.set('client_id', appId);
+        longUrl.searchParams.set('client_secret', appSecret);
+        longUrl.searchParams.set('fb_exchange_token', shortData.access_token);
+
+        const longRes = await fetch(longUrl.toString(), { method: 'GET' });
+        const longData = await longRes.json();
+
+        const finalToken = longData.access_token || shortData.access_token;
+        const expiresIn = longData.expires_in || shortData.expires_in || null;
+
+        // Step 3: Verify token & fetch basic profile info
+        const meRes = await fetch(
+          'https://graph.facebook.com/v20.0/me?fields=id,name&access_token=' + encodeURIComponent(finalToken)
+        );
+        const meData = await meRes.json();
+
+        // Step 4: Store securely in Workers KV (never expose raw token to browser)
+        await env.EDS_AGENT_KV.put(
+          'meta_token:' + (meData.id || 'default'),
+          JSON.stringify({
+            access_token: finalToken,
+            expires_in: expiresIn,
+            updatedAt: new Date().toISOString(),
+            user: meData
+          })
+        );
+
+        return new Response(
+          JSON.stringify({
+            connected: true,
+            user: meData,
+            expires_in: expiresIn
+          }),
+          { status: 200, headers: corsHeaders() }
+        );
+      } catch (err) {
+        return new Response(
+          JSON.stringify({ error: 'OAuth exchange error', message: err.message }),
+          { status: 500, headers: corsHeaders() }
+        );
+      }
+    }
     // 3. Protected API Routes — Require Allowed Domain
     if (url.pathname.startsWith('/api/')) {
       const email = getAuthenticatedEmail(request);
