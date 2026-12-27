@@ -1,14 +1,945 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>EDS-360 Command Center</title>
+  <meta name="description" content="Emerging Defense Solutions internal CRM, subdomain hub, audience intel, and AI post automation." />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="/manifest.webmanifest" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            slate: { 950: '#020617', 900: '#0f172a', 850: '#131d33', 800: '#1e293b' },
+            eds: { 400: '#38bdf8', 500: '#0ea5e9', 600: '#0284c7' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body { background: #020617; color: #e2e8f0; -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .glass { background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(12px); }
+    .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  </style>
 </head>
-<body style="background:#020617;color:#e2e8f0;font-family:sans-serif;padding:2rem;">
-  <h1>EDS-360 Command Center</h1>
-  <p>Replace this file with your generated <code>index.html</code>.</p>
-  <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');</script>
+<body class="min-h-screen flex flex-col md:flex-row overflow-x-hidden font-sans antialiased">
+
+  <!-- Desktop Sidebar -->
+  <aside class="hidden md:flex md:flex-col md:w-64 bg-slate-900/95 border-r border-slate-800 shrink-0 sticky top-0 h-screen">
+    <div class="p-5 border-b border-slate-800 flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 font-bold tracking-wider">EDS</div>
+      <div>
+        <div class="font-bold text-slate-100 leading-tight">EDS-360</div>
+        <div class="text-xs text-slate-400">Command Center</div>
+      </div>
+    </div>
+    <nav id="desktop-nav" class="flex-1 p-3 space-y-1 overflow-y-auto"></nav>
+    <div class="p-4 border-t border-slate-800 text-xs text-slate-400 space-y-1">
+      <div class="flex items-center justify-between">
+        <span>Domain</span>
+        <span id="sidebar-domain-label" class="text-sky-400 font-mono">eds-360.com</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span>PWA Status</span>
+        <span class="text-emerald-400 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Ready</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col min-h-screen pb-20 md:pb-0">
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 glass border-b border-slate-800 px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="md:hidden w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 text-xs font-bold shrink-0">EDS</div>
+        <div class="min-w-0">
+          <h1 id="page-title" class="text-base md:text-lg font-semibold text-white truncate">Command Center</h1>
+          <p class="text-[11px] text-slate-400 truncate hidden sm:block">Emerging Defense Solutions • Multi-Subdomain Operations</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <select id="workspace-filter" onchange="setWorkspaceFilter(this.value)" class="bg-slate-800/90 border border-slate-700 text-xs text-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-sky-500">
+          <option value="all">All Subdomains</option>
+          <option value="cyber">cyber.eds-360.com</option>
+          <option value="defense">defense.eds-360.com</option>
+          <option value="nps">nps.eds-360.com</option>
+          <option value="asm">asm.eds-360.com</option>
+          <option value="hive">hive.eds-360.com</option>
+        </select>
+        <button onclick="openView('inbox')" class="relative p-2 rounded-lg bg-slate-800/90 border border-slate-700 text-slate-300 hover:text-white" title="Monitoring Inbox">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+          <span id="unread-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-[10px] font-bold text-white flex items-center justify-center">0</span>
+        </button>
+        <button onclick="openPostModal()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs px-3 py-1.5 rounded-lg transition">+ Post</button>
+      </div>
+    </header>
+
+    <!-- View Container -->
+    <main id="app-content" class="flex-1 p-4 md:p-6 max-w-7xl w-full mx-auto space-y-6"></main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav id="mobile-nav" class="md:hidden fixed bottom-0 inset-x-0 z-30 glass border-t border-slate-800 flex items-center justify-around px-1 py-1.5 pb-safe"></nav>
+
+  <!-- Toast Container -->
+  <div id="toast" class="fixed bottom-24 md:bottom-6 right-4 z-50 hidden bg-slate-800 border border-sky-500/40 text-slate-100 text-sm px-4 py-2.5 rounded-xl shadow-xl"></div>
+
+  <!-- Post Composer Modal (HeyCatch-style AI Studio + Security Guardrails) -->
+  <div id="post-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4">
+    <div class="bg-slate-900 border border-slate-700 w-full md:max-w-2xl rounded-t-2xl md:rounded-2xl max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between sticky top-0 bg-slate-900 z-10">
+        <div>
+          <h3 class="font-semibold text-white">AI Post Studio & Guardrails</h3>
+          <p class="text-xs text-slate-400">Tailor length, optimize visibility, and run OPSEC/PII checks before publishing.</p>
+        </div>
+        <button onclick="closeModal('post-modal')" class="text-slate-400 hover:text-white p-1">✕</button>
+      </div>
+      <div class="p-4 space-y-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Subdomain</label>
+            <select id="pm-subdomain" onchange="updatePostAnalyzer()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2 text-sm text-white">
+              <option value="cyber">cyber.eds-360.com</option>
+              <option value="defense">defense.eds-360.com</option>
+              <option value="nps">nps.eds-360.com</option>
+              <option value="asm">asm.eds-360.com</option>
+              <option value="hive">hive.eds-360.com</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Channel</label>
+            <select id="pm-channel" onchange="updatePostAnalyzer()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2 text-sm text-white">
+              <option value="LinkedIn">LinkedIn (3000)</option>
+              <option value="X / Twitter">X / Twitter (280)</option>
+              <option value="Newsletter">Newsletter (5000)</option>
+              <option value="Subdomain Blog">Subdomain Blog (8000)</option>
+            </select>
+          </div>
+          <div class="col-span-2 sm:col-span-1">
+            <label class="block text-xs text-slate-400 mb-1">Status</label>
+            <select id="pm-status" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2 text-sm text-white">
+              <option value="Draft">Draft</option>
+              <option value="Scheduled">Scheduled</option>
+              <option value="Published">Published</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Headline / Topic</label>
+          <input id="pm-title" type="text" placeholder="e.g. Zero-Trust Architecture for Defense Contractors" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs text-slate-400">Post Copy</label>
+            <span id="pm-char-count" class="text-xs font-mono text-slate-400">0 / 3000</span>
+          </div>
+          <textarea id="pm-body" rows="5" oninput="updatePostAnalyzer()" placeholder="Write your post or use quick optimize tools below..." class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></textarea>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full mt-1.5 overflow-hidden">
+            <div id="pm-char-bar" class="h-full bg-sky-500 transition-all" style="width: 0%"></div>
+          </div>
+        </div>
+        <!-- Quick Optimize Actions -->
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="optimizePost('shorten')" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 px-2.5 py-1.5 rounded-lg">Shorten for X</button>
+          <button type="button" onclick="optimizePost('cta')" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 px-2.5 py-1.5 rounded-lg">+ Add CTA</button>
+          <button type="button" onclick="optimizePost('tags')" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 px-2.5 py-1.5 rounded-lg">+ Optimize Tags</button>
+          <button type="button" onclick="optimizePost('template')" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 px-2.5 py-1.5 rounded-lg">Generate Template</button>
+        </div>
+        <!-- Live Visibility Score & Guardrails -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-medium text-slate-300">Visibility Score</span>
+              <span id="pm-score" class="text-sm font-bold text-sky-400">0 / 100</span>
+            </div>
+            <p id="pm-score-tip" class="text-[11px] text-slate-400">Add copy to calculate estimated reach and interaction score.</p>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-medium text-slate-300">Security Guardrails</span>
+              <span id="pm-guard-status" class="text-[11px] font-semibold text-emerald-400">PASS</span>
+            </div>
+            <p id="pm-guard-detail" class="text-[11px] text-slate-400">No OPSEC terms, classified keywords, or PII detected.</p>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+          <button onclick="closeModal('post-modal')" class="px-4 py-2 rounded-lg text-sm text-slate-300 hover:bg-slate-800">Cancel</button>
+          <button onclick="savePost()" class="px-4 py-2 rounded-lg text-sm font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950">Save Post</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CRM Lead Modal -->
+  <div id="crm-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4">
+    <div class="bg-slate-900 border border-slate-700 w-full md:max-w-md rounded-t-2xl md:rounded-2xl p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+        <h3 class="font-semibold text-white">Add Customer / Lead</h3>
+        <button onclick="closeModal('crm-modal')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <input id="crm-name" placeholder="Full Name" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+      <input id="crm-org" placeholder="Organization / Agency" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+      <input id="crm-email" type="email" placeholder="Work Email" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+      <div class="grid grid-cols-2 gap-2">
+        <select id="crm-sub" class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2 text-sm text-white">
+          <option value="cyber">cyber.eds-360.com</option>
+          <option value="defense">defense.eds-360.com</option>
+          <option value="nps">nps.eds-360.com</option>
+          <option value="asm">asm.eds-360.com</option>
+          <option value="hive">hive.eds-360.com</option>
+        </select>
+        <select id="crm-stage" class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-2 text-sm text-white">
+          <option value="Lead">Lead</option>
+          <option value="Qualified">Qualified</option>
+          <option value="Proposal">Proposal</option>
+          <option value="Customer">Customer</option>
+        </select>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('crm-modal')" class="px-4 py-2 text-sm text-slate-300 hover:bg-slate-800 rounded-lg">Cancel</button>
+        <button onclick="saveLead()" class="px-4 py-2 text-sm font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 rounded-lg">Save Lead</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Connect Account Modal -->
+  <div id="connect-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4">
+    <div class="bg-slate-900 border border-slate-700 w-full md:max-w-md rounded-t-2xl md:rounded-2xl p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+        <h3 class="font-semibold text-white">Connect Account / Channel</h3>
+        <button onclick="closeModal('connect-modal')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <input id="conn-name" placeholder="Account Name (e.g. EDS LinkedIn HQ)" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+      <select id="conn-type" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+        <option value="LinkedIn">LinkedIn</option>
+        <option value="X / Twitter">X / Twitter</option>
+        <option value="Custom Domain">Custom Domain / Subdomain</option>
+        <option value="Email / Support">Email / Support Inbox</option>
+        <option value="Webhook">Webhook / API Stream</option>
+      </select>
+      <input id="conn-handle" placeholder="Handle, URL, or email (e.g. @eds360)" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white" />
+      <select id="conn-sub" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+        <option value="cyber">cyber.eds-360.com</option>
+        <option value="defense">defense.eds-360.com</option>
+        <option value="nps">nps.eds-360.com</option>
+        <option value="asm">asm.eds-360.com</option>
+        <option value="hive">hive.eds-360.com</option>
+      </select>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('connect-modal')" class="px-4 py-2 text-sm text-slate-300 hover:bg-slate-800 rounded-lg">Cancel</button>
+        <button onclick="saveConnection()" class="px-4 py-2 text-sm font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 rounded-lg">Connect</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback Entry Modal -->
+  <div id="intel-modal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-end md:items-center justify-center p-0 md:p-4">
+    <div class="bg-slate-900 border border-slate-700 w-full md:max-w-md rounded-t-2xl md:rounded-2xl p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+        <h3 class="font-semibold text-white">Log Audience Feedback</h3>
+        <button onclick="closeModal('intel-modal')" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+      <select id="fb-sub" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+        <option value="cyber">cyber.eds-360.com</option>
+        <option value="defense">defense.eds-360.com</option>
+        <option value="nps">nps.eds-360.com</option>
+        <option value="asm">asm.eds-360.com</option>
+        <option value="hive">hive.eds-360.com</option>
+      </select>
+      <select id="fb-sentiment" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">
+        <option value="Positive">Positive</option>
+        <option value="Neutral">Neutral / Question</option>
+        <option value="Needs Attention">Needs Attention</option>
+      </select>
+      <textarea id="fb-text" rows="3" placeholder="What are customers asking for or saying?" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white"></textarea>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('intel-modal')" class="px-4 py-2 text-sm text-slate-300 hover:bg-slate-800 rounded-lg">Cancel</button>
+        <button onclick="saveFeedback()" class="px-4 py-2 text-sm font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 rounded-lg">Log Insight</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUBDOMAINS = [
+      { id: 'cyber', domain: 'cyber.eds-360.com', name: 'EDS Cyber', color: 'sky', tagline: 'Managed detection, zero-trust & compliance readiness', capabilities: ['CMMC 2.0 Advisory', 'Zero-Trust Architecture', 'SOC Monitoring'], status: 'Live' },
+      { id: 'defense', domain: 'defense.eds-360.com', name: 'EDS Defense', color: 'indigo', tagline: 'Mission systems, defense engineering & field integration', capabilities: ['Systems Engineering', 'ISR Integration', 'Tactical Comms'], status: 'Live' },
+      { id: 'nps', domain: 'nps.eds-360.com', name: 'EDS NPS', color: 'emerald', tagline: 'Network & perimeter security operations', capabilities: ['Perimeter Hardening', 'Threat Hunting', 'Incident Response'], status: 'Live' },
+      { id: 'asm', domain: 'asm.eds-360.com', name: 'EDS ASM', color: 'amber', tagline: 'Continuous external attack surface management', capabilities: ['Asset Discovery', 'Shadow IT Alerts', 'Exposure Scoring'], status: 'Live' },
+      { id: 'hive', domain: 'hive.eds-360.com', name: 'EDS Hive', color: 'rose', tagline: 'Collaborative intelligence & partner operations hub', capabilities: ['Partner Portal', 'Shared Playbooks', 'Intel Exchange'], status: 'Live' }
+    ];
+
+    const DEFAULT_STATE = {
+      view: 'dashboard',
+      workspace: 'all',
+      settings: {
+        baseDomain: 'eds-360.com',
+        appSubdomain: 'command',
+        geminiApiKey: '',
+        brandVoice: 'Authoritative, clear, defense-grade, zero hype.'
+      },
+      posts: [
+        { id: 'p1', subdomain: 'cyber', channel: 'LinkedIn', status: 'Published', title: 'Closing CMMC 2.0 Gaps in 90 Days', body: 'Most defense contractors underestimate continuous monitoring documentation. Here is our 3-step readiness framework at cyber.eds-360.com. #CyberDefense #CMMC #ZeroTrust', score: 88, metrics: { impressions: 4820, likes: 194, comments: 28, shares: 41 } },
+        { id: 'p2', subdomain: 'asm', channel: 'X / Twitter', status: 'Scheduled', title: 'Shadow IT Exposure Check', body: 'Unknown subdomains are your easiest breach vector. Run continuous discovery with asm.eds-360.com. #ASM #InfoSec', score: 81, metrics: { impressions: 2150, likes: 87, comments: 12, shares: 19 } },
+        { id: 'p3', subdomain: 'hive', channel: 'Newsletter', status: 'Draft', title: 'Welcome to EDS Hive Partner Ops', body: 'Collaborate on playbooks, threat advisories, and shared response workflows inside hive.eds-360.com.', score: 69, metrics: { impressions: 0, likes: 0, comments: 0, shares: 0 } }
+      ],
+      leads: [
+        { id: 'l1', name: 'Marcus Vance', org: 'Aegis Systems', email: 'm.vance@example.com', subdomain: 'cyber', stage: 'Qualified' },
+        { id: 'l2', name: 'Elena Rostova', org: 'Vanguard Logistics', email: 'erostova@example.com', subdomain: 'asm', stage: 'Proposal' },
+        { id: 'l3', name: 'David Chen', org: 'Northstar Federal', email: 'dchen@example.com', subdomain: 'defense', stage: 'Customer' }
+      ],
+      feedback: [
+        { id: 'f1', subdomain: 'cyber', sentiment: 'Positive', text: 'Teams love the clear CMMC checklist breakdown vs generic compliance decks.' },
+        { id: 'f2', subdomain: 'asm', sentiment: 'Neutral', text: 'Prospects keep asking how fast external asset discovery refreshes on new domains.' },
+        { id: 'f3', subdomain: 'hive', sentiment: 'Needs Attention', text: 'Partners want a simple mobile-friendly view to pull shared playbooks quickly.' }
+      ],
+      connections: [
+        { id: 'c1', name: 'EDS LinkedIn HQ', type: 'LinkedIn', handle: 'linkedin.com/company/eds-360', subdomain: 'cyber', active: true, lastSync: '2m ago' },
+        { id: 'c2', name: 'EDS Defense X', type: 'X / Twitter', handle: '@eds360defense', subdomain: 'defense', active: true, lastSync: '5m ago' },
+        { id: 'c3', name: 'ASM Domain Monitor', type: 'Custom Domain', handle: 'asm.eds-360.com', subdomain: 'asm', active: true, lastSync: '1m ago' },
+        { id: 'c4', name: 'Inbound Support', type: 'Email / Support', handle: 'ops@eds-360.com', subdomain: 'hive', active: false, lastSync: 'Paused' }
+      ],
+      requests: [
+        { id: 'r1', channel: 'LinkedIn DM', sender: 'Sarah Jenkins', subdomain: 'cyber', text: 'Can EDS Cyber run a quick gap assessment before our Q2 audit?', read: false, time: '14m ago' },
+        { id: 'r2', channel: 'X Mention', sender: '@netsec_ops', subdomain: 'asm', text: 'Does asm.eds-360.com alert on newly spun-up staging subdomains?', read: false, time: '42m ago' },
+        { id: 'r3', channel: 'Email', sender: 'ops@meridian-def.example', subdomain: 'defense', text: 'Requesting capability brief for field integration support.', read: true, time: '3h ago' }
+      ]
+    };
+
+    const STORAGE_KEY = 'eds360_state_v1';
+    let state = loadState();
+    let deferredInstallPrompt = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...DEFAULT_STATE, ...JSON.parse(raw) } : structuredClone(DEFAULT_STATE);
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateBadges();
+    }
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    const NAV_ITEMS = [
+      { id: 'dashboard', label: 'Command', short: 'Home', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6' },
+      { id: 'ecosystem', label: 'Subdomains', short: 'Sites', icon: 'M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9' },
+      { id: 'posts', label: 'Post Studio', short: 'Posts', icon: 'M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z' },
+      { id: 'inbox', label: 'Inbox', short: 'Inbox', icon: 'M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4' },
+      { id: 'intel', label: 'Audience Intel', short: 'Intel', icon: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z' },
+      { id: 'crm', label: 'CRM Leads', short: 'CRM', icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z' },
+      { id: 'connections', label: 'Connections', short: 'Links', icon: 'M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1' },
+      { id: 'settings', label: 'Settings', short: 'Config', icon: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z' }
+    ];
+
+    function renderNav() {
+      const desktop = document.getElementById('desktop-nav');
+      desktop.innerHTML = NAV_ITEMS.map(item => `
+        <button onclick="openView('${item.id}')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition ${state.view === item.id ? 'bg-sky-500/15 text-sky-400 border border-sky-500/30' : 'text-slate-300 hover:bg-slate-800/70'}">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${item.icon}"/></svg>
+          <span>${item.label}</span>
+        </button>
+      `).join('');
+
+      const mobile = document.getElementById('mobile-nav');
+      const mobileItems = NAV_ITEMS.filter(i => ['dashboard','posts','inbox','intel','crm','settings'].includes(i.id));
+      mobile.innerHTML = mobileItems.map(item => `
+        <button onclick="openView('${item.id}')" class="flex flex-col items-center justify-center px-2 py-1 rounded-lg ${state.view === item.id ? 'text-sky-400' : 'text-slate-400'}">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="${item.icon}"/></svg>
+          <span class="text-[10px] mt-0.5">${item.short}</span>
+        </button>
+      `).join('');
+    }
+
+    function updateBadges() {
+      const unread = state.requests.filter(r => !r.read).length;
+      const badge = document.getElementById('unread-badge');
+      badge.textContent = unread;
+      badge.classList.toggle('hidden', unread === 0);
+      const sd = document.getElementById('sidebar-domain-label');
+      if (sd) sd.textContent = state.settings.appSubdomain ? `${state.settings.appSubdomain}.${state.settings.baseDomain}` : state.settings.baseDomain;
+    }
+
+    function setWorkspaceFilter(val) {
+      state.workspace = val;
+      saveState();
+      renderAll();
+    }
+
+    function openView(view) {
+      state.view = view;
+      saveState();
+      renderAll();
+    }
+
+    function filterByWorkspace(arr) {
+      return state.workspace === 'all' ? arr : arr.filter(x => x.subdomain === state.workspace);
+    }
+
+    function renderAll() {
+      renderNav();
+      updateBadges();
+      const ws = document.getElementById('workspace-filter');
+      if (ws) ws.value = state.workspace;
+      const titles = {
+        dashboard: 'Command Center',
+        ecosystem: 'Subdomain Ecosystem',
+        posts: 'Post Automation Studio',
+        inbox: 'Requests & Monitoring Inbox',
+        intel: 'Audience Intel & Feedback',
+        crm: 'Customer Base CRM',
+        connections: 'Connected Accounts & Domains',
+        settings: 'Settings & Cloudflare Pages'
+      };
+      document.getElementById('page-title').textContent = titles[state.view] || 'Command Center';
+      const el = document.getElementById('app-content');
+      if (state.view === 'dashboard') el.innerHTML = renderDashboard();
+      else if (state.view === 'ecosystem') el.innerHTML = renderEcosystem();
+      else if (state.view === 'posts') el.innerHTML = renderPosts();
+      else if (state.view === 'inbox') el.innerHTML = renderInbox();
+      else if (state.view === 'intel') el.innerHTML = renderIntel();
+      else if (state.view === 'crm') el.innerHTML = renderCRM();
+      else if (state.view === 'connections') el.innerHTML = renderConnections();
+      else if (state.view === 'settings') el.innerHTML = renderSettings();
+    }
+
+    function renderDashboard() {
+      const posts = filterByWorkspace(state.posts);
+      const leads = filterByWorkspace(state.leads);
+      const reqs = filterByWorkspace(state.requests);
+      const unread = reqs.filter(r => !r.read).length;
+      const avgScore = posts.length ? Math.round(posts.reduce((a, b) => a + (b.score || 0), 0) / posts.length) : 0;
+
+      return `
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+            <div class="text-xs text-slate-400">Active Subdomains</div>
+            <div class="text-2xl font-bold text-white mt-1">${state.workspace === 'all' ? SUBDOMAINS.length : 1}</div>
+            <div class="text-[11px] text-emerald-400 mt-1">All systems operational</div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+            <div class="text-xs text-slate-400">Avg Visibility Score</div>
+            <div class="text-2xl font-bold text-sky-400 mt-1">${avgScore}<span class="text-sm text-slate-500">/100</span></div>
+            <div class="text-[11px] text-slate-400 mt-1">${posts.length} tracked posts</div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+            <div class="text-xs text-slate-400">CRM Leads</div>
+            <div class="text-2xl font-bold text-white mt-1">${leads.length}</div>
+            <div class="text-[11px] text-sky-400 mt-1">${leads.filter(l => l.stage === 'Qualified' || l.stage === 'Proposal').length} active pipeline</div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+            <div class="text-xs text-slate-400">Unread Requests</div>
+            <div class="text-2xl font-bold ${unread ? 'text-rose-400' : 'text-emerald-400'} mt-1">${unread}</div>
+            <div class="text-[11px] text-slate-400 mt-1">${reqs.length} total monitored</div>
+          </div>
+        </div>
+
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-semibold text-white text-sm">EDS-360 Subdomain Strip</h2>
+            <button onclick="openView('ecosystem')" class="text-xs text-sky-400 hover:underline">Manage all →</button>
+          </div>
+          <div class="flex gap-3 overflow-x-auto no-scrollbar pb-1">
+            ${SUBDOMAINS.map(s => `
+              <div class="min-w-[220px] bg-slate-950 border border-slate-800 rounded-xl p-3 shrink-0">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-mono text-sky-400">${s.domain}</span>
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                </div>
+                <div class="font-semibold text-white text-sm mt-1">${s.name}</div>
+                <div class="text-[11px] text-slate-400 mt-0.5 line-clamp-2">${s.tagline}</div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-semibold text-white text-sm">Recent Requests</h2>
+              <button onclick="openView('inbox')" class="text-xs text-sky-400 hover:underline">Open Inbox →</button>
+            </div>
+            ${reqs.slice(0, 3).map(r => `
+              <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+                <div class="flex items-center justify-between text-xs mb-1">
+                  <span class="font-medium text-white">${r.sender} <span class="text-slate-500">• ${r.channel}</span></span>
+                  <span class="text-slate-400">${r.time}</span>
+                </div>
+                <p class="text-xs text-slate-300">${r.text}</p>
+              </div>
+            `).join('') || '<p class="text-xs text-slate-400">No requests yet.</p>'}
+          </section>
+
+          <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-semibold text-white text-sm">Top Performing Posts</h2>
+              <button onclick="openView('posts')" class="text-xs text-sky-400 hover:underline">Open Studio →</button>
+            </div>
+            ${posts.slice(0, 3).map(p => `
+              <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="text-xs font-medium text-white truncate">${p.title}</div>
+                  <div class="text-[11px] text-slate-400">${p.channel} • ${p.subdomain}.eds-360.com</div>
+                </div>
+                <span class="shrink-0 text-xs font-bold px-2 py-1 rounded-lg bg-sky-500/15 text-sky-400">${p.score} pts</span>
+              </div>
+            `).join('') || '<p class="text-xs text-slate-400">No posts yet.</p>'}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderEcosystem() {
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          ${SUBDOMAINS.map(s => `
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-mono text-sky-400 bg-sky-500/10 border border-sky-500/20 px-2 py-0.5 rounded-md">${s.domain}</span>
+                  <span class="text-[11px] text-emerald-400 font-medium">● ${s.status}</span>
+                </div>
+                <h3 class="text-lg font-semibold text-white">${s.name}</h3>
+                <p class="text-xs text-slate-400 mt-1">${s.tagline}</p>
+                <div class="flex flex-wrap gap-1.5 mt-3">
+                  ${s.capabilities.map(c => `<span class="text-[11px] bg-slate-800 text-slate-300 px-2 py-1 rounded-md">${c}</span>`).join('')}
+                </div>
+              </div>
+              <div class="flex gap-2 pt-3 border-t border-slate-800">
+                <button onclick="openPostModal('${s.id}')" class="flex-1 text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 py-2 rounded-lg">Draft Post</button>
+                <a href="https://${s.domain}" target="_blank" rel="noopener" class="px-3 py-2 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg">Visit ↗</a>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderPosts() {
+      const posts = filterByWorkspace(state.posts);
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p class="text-xs text-slate-400">HeyCatch-style optimization with live length checks, visibility scoring, and OPSEC guardrails.</p>
+          <button onclick="openPostModal()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs px-3.5 py-2 rounded-lg">+ New Post</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${posts.map(p => `
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-mono text-sky-400">${p.subdomain}.eds-360.com</span>
+                  <h3 class="font-semibold text-white text-sm mt-0.5">${p.title}</h3>
+                </div>
+                <span class="text-[11px] px-2 py-0.5 rounded-full ${p.status === 'Published' ? 'bg-emerald-500/15 text-emerald-400' : p.status === 'Scheduled' ? 'bg-amber-500/15 text-amber-400' : 'bg-slate-800 text-slate-300'}">${p.status}</span>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">${p.body}</p>
+              <div class="grid grid-cols-4 gap-2 pt-2 border-t border-slate-800 text-center">
+                <div><div class="text-xs font-bold text-white">${p.metrics.impressions}</div><div class="text-[10px] text-slate-500">Views</div></div>
+                <div><div class="text-xs font-bold text-white">${p.metrics.likes}</div><div class="text-[10px] text-slate-500">Likes</div></div>
+                <div><div class="text-xs font-bold text-white">${p.metrics.comments}</div><div class="text-[10px] text-slate-500">Comments</div></div>
+                <div><div class="text-xs font-bold text-sky-400">${p.score}</div><div class="text-[10px] text-slate-500">Score</div></div>
+              </div>
+              <div class="flex justify-between items-center pt-1">
+                <span class="text-[11px] text-slate-400">${p.channel}</span>
+                <button onclick="deletePost('${p.id}')" class="text-[11px] text-rose-400 hover:underline">Delete</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderInbox() {
+      const reqs = filterByWorkspace(state.requests);
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p class="text-xs text-slate-400">Unified monitoring across connected social media, domains, and email channels.</p>
+          <button onclick="simulateIncomingRequest()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 text-xs font-medium px-3 py-2 rounded-lg">+ Simulate Incoming Request</button>
+        </div>
+        <div class="space-y-3">
+          ${reqs.map(r => `
+            <div class="bg-slate-900 border ${r.read ? 'border-slate-800' : 'border-sky-500/40'} rounded-2xl p-4 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  ${!r.read ? '<span class="w-2 h-2 rounded-full bg-sky-400"></span>' : ''}
+                  <span class="font-semibold text-sm text-white">${r.sender}</span>
+                  <span class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded">${r.channel}</span>
+                  <span class="text-[11px] font-mono text-sky-400">${r.subdomain}.eds-360.com</span>
+                </div>
+                <span class="text-xs text-slate-400">${r.time}</span>
+              </div>
+              <p class="text-sm text-slate-200">${r.text}</p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button onclick="markRead('${r.id}')" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg">${r.read ? 'Read ✓' : 'Mark Read'}</button>
+                <button onclick="convertReqToLead('${r.id}')" class="text-xs bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 px-3 py-1.5 rounded-lg">+ Convert to CRM Lead</button>
+                <button onclick="turnReqIntoPost('${r.id}')" class="text-xs bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 px-3 py-1.5 rounded-lg">Create Post from Question</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderIntel() {
+      const fb = filterByWorkspace(state.feedback);
+      const pos = fb.filter(f => f.sentiment === 'Positive').length;
+      const neu = fb.filter(f => f.sentiment === 'Neutral').length;
+      const neg = fb.filter(f => f.sentiment === 'Needs Attention').length;
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p class="text-xs text-slate-400">Track audience sentiment, questions, and turn insights straight into high-performing posts.</p>
+          <button onclick="openModal('intel-modal')" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs px-3.5 py-2 rounded-lg">+ Log Feedback</button>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 text-center"><div class="text-xl font-bold text-emerald-400">${pos}</div><div class="text-xs text-slate-400">Positive</div></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 text-center"><div class="text-xl font-bold text-sky-400">${neu}</div><div class="text-xs text-slate-400">Questions / Neutral</div></div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 text-center"><div class="text-xl font-bold text-amber-400">${neg}</div><div class="text-xs text-slate-400">Needs Attention</div></div>
+        </div>
+        <div class="space-y-3">
+          ${fb.map(f => `
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="text-[11px] font-mono text-sky-400">${f.subdomain}.eds-360.com</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">${f.sentiment}</span>
+                </div>
+                <p class="text-sm text-slate-200">${f.text}</p>
+              </div>
+              <button onclick="turnFeedbackIntoPost('${f.id}')" class="shrink-0 text-xs bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 px-3 py-1.5 rounded-lg">Turn into Post</button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderCRM() {
+      const leads = filterByWorkspace(state.leads);
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p class="text-xs text-slate-400">Manage customer relationships and pipeline across all EDS-360 subdomains.</p>
+          <button onclick="openModal('crm-modal')" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs px-3.5 py-2 rounded-lg">+ Add Lead</button>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-x-auto">
+          <table class="w-full text-left text-sm min-w-[600px]">
+            <thead class="bg-slate-950/60 text-xs text-slate-400 border-b border-slate-800">
+              <tr><th class="p-3">Contact</th><th class="p-3">Organization</th><th class="p-3">Subdomain</th><th class="p-3">Stage</th><th class="p-3 text-right">Action</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+              ${leads.map(l => `
+                <tr class="hover:bg-slate-800/30">
+                  <td class="p-3"><div class="font-medium text-white">${l.name}</div><div class="text-xs text-slate-400">${l.email}</div></td>
+                  <td class="p-3 text-slate-300">${l.org}</td>
+                  <td class="p-3 font-mono text-xs text-sky-400">${l.subdomain}.eds-360.com</td>
+                  <td class="p-3"><span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-sky-300">${l.stage}</span></td>
+                  <td class="p-3 text-right"><button onclick="deleteLead('${l.id}')" class="text-xs text-rose-400 hover:underline">Remove</button></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderConnections() {
+      const conns = filterByWorkspace(state.connections);
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <p class="text-xs text-slate-400">Connect multiple social media accounts, custom domains, and inbound channels.</p>
+          <button onclick="openModal('connect-modal')" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs px-3.5 py-2 rounded-lg">+ Connect Account</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${conns.map(c => `
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="text-xs text-slate-400">${c.type}</span>
+                  <span class="text-[11px] font-medium ${c.active ? 'text-emerald-400' : 'text-amber-400'}">${c.active ? '● Active' : '● Paused'}</span>
+                </div>
+                <div class="font-semibold text-white mt-1">${c.name}</div>
+                <div class="text-xs font-mono text-sky-400 mt-0.5">${c.handle}</div>
+                <div class="text-[11px] text-slate-500 mt-1">Subdomain: ${c.subdomain}.eds-360.com • Synced: ${c.lastSync}</div>
+              </div>
+              <div class="flex gap-2 pt-2 border-t border-slate-800">
+                <button onclick="toggleConnection('${c.id}')" class="flex-1 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 py-1.5 rounded-lg">${c.active ? 'Pause' : 'Activate'}</button>
+                <button onclick="syncConnection('${c.id}')" class="text-xs bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 px-3 py-1.5 rounded-lg">Sync Now</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderSettings() {
+      const fullDomain = state.settings.appSubdomain ? `${state.settings.appSubdomain}.${state.settings.baseDomain}` : state.settings.baseDomain;
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <h2 class="font-semibold text-white">Cloudflare Pages & Custom Domain</h2>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Primary Domain</label>
+              <input id="set-base-domain" value="${state.settings.baseDomain}" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono" />
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">App Subdomain (editable later)</label>
+              <input id="set-sub-domain" value="${state.settings.appSubdomain}" placeholder="e.g. command, ops, app" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono" />
+              <p class="text-[11px] text-sky-400 mt-1">Target URL: https://${fullDomain}</p>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Brand Voice Guardrail</label>
+              <textarea id="set-voice" rows="2" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white">${state.settings.brandVoice}</textarea>
+            </div>
+            <button onclick="saveSettings()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs px-4 py-2 rounded-lg">Save Configuration</button>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <h2 class="font-semibold text-white">PWA & Local Data</h2>
+            <p class="text-xs text-slate-400">Install EDS-360 Command Center directly on mobile or desktop for instant full-screen access.</p>
+            <button onclick="installPWA()" class="w-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 text-sm font-medium py-2.5 rounded-xl">Install PWA App</button>
+            <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
+              <span class="text-xs text-slate-400">Reset demo data in localStorage</span>
+              <button onclick="resetApp()" class="text-xs text-rose-400 hover:underline">Reset All</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Modal & Analyzer Helpers
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function openPostModal(subdomain = 'cyber', prefillTitle = '', prefillBody = '') {
+      document.getElementById('pm-subdomain').value = subdomain;
+      document.getElementById('pm-title').value = prefillTitle;
+      document.getElementById('pm-body').value = prefillBody;
+      updatePostAnalyzer();
+      openModal('post-modal');
+    }
+
+    const CHANNEL_LIMITS = { 'LinkedIn': 3000, 'X / Twitter': 280, 'Newsletter': 5000, 'Subdomain Blog': 8000 };
+    const GUARDRAIL_TERMS = ['classified', 'top secret', 'ts/sci', 'ssn', 'api_key', 'password', 'secret key', 'cui-restricted'];
+
+    function updatePostAnalyzer() {
+      const body = document.getElementById('pm-body').value;
+      const channel = document.getElementById('pm-channel').value;
+      const limit = CHANNEL_LIMITS[channel] || 3000;
+      const len = body.length;
+      const pct = Math.min(100, Math.round((len / limit) * 100));
+
+      document.getElementById('pm-char-count').textContent = `${len} / ${limit}`;
+      const bar = document.getElementById('pm-char-bar');
+      bar.style.width = pct + '%';
+      bar.className = `h-full transition-all ${len > limit ? 'bg-rose-500' : pct > 80 ? 'bg-amber-400' : 'bg-sky-500'}`;
+
+      let score = 40;
+      if (len >= 60 && len <= limit) score += 20;
+      if (/#\w+/.test(body)) score += 15;
+      if (/eds-360\.com/i.test(body)) score += 15;
+      if (/learn more|book|reach out|check out|\?/i.test(body)) score += 10;
+      score = len === 0 ? 0 : Math.min(100, score);
+      document.getElementById('pm-score').textContent = `${score} / 100`;
+      document.getElementById('pm-score-tip').textContent = score >= 85 ? 'Strong structure, link, CTA, and hashtags.' : 'Add a CTA, hashtag, or eds-360.com link to boost visibility.';
+
+      const lower = body.toLowerCase();
+      const flagged = GUARDRAIL_TERMS.filter(t => lower.includes(t));
+      const hasEmail = /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i.test(body);
+      const gs = document.getElementById('pm-guard-status');
+      const gd = document.getElementById('pm-guard-detail');
+      if (flagged.length || hasEmail) {
+        gs.textContent = 'REVIEW';
+        gs.className = 'text-[11px] font-semibold text-amber-400';
+        gd.textContent = `Flagged: ${flagged.join(', ')}${hasEmail ? (flagged.length ? ', email/PII' : 'email/PII') : ''}. Review before publishing.`;
+      } else {
+        gs.textContent = 'PASS';
+        gs.className = 'text-[11px] font-semibold text-emerald-400';
+        gd.textContent = 'No OPSEC terms, classified keywords, or PII detected.';
+      }
+    }
+
+    function optimizePost(mode) {
+      const sub = document.getElementById('pm-subdomain').value;
+      const bodyEl = document.getElementById('pm-body');
+      let txt = bodyEl.value.trim();
+      if (mode === 'shorten') {
+        txt = txt.slice(0, 240).trim();
+        document.getElementById('pm-channel').value = 'X / Twitter';
+      } else if (mode === 'cta') {
+        txt += `\n\nExplore more at ${sub}.eds-360.com or reach out for a briefing.`;
+      } else if (mode === 'tags') {
+        txt += `\n#EDS360 #DefenseTech #CyberSecurity`;
+      } else if (mode === 'template') {
+        txt = `How Emerging Defense Solutions strengthens mission readiness:\n\n• Continuous visibility across critical assets\n• Rapid, defense-grade deployment\n• Built for real operational teams\n\nLearn more at ${sub}.eds-360.com #EDS360 #DefenseTech`;
+      }
+      bodyEl.value = txt.trim();
+      updatePostAnalyzer();
+    }
+
+    function savePost() {
+      const title = document.getElementById('pm-title').value.trim() || 'Untitled EDS Post';
+      const body = document.getElementById('pm-body').value.trim();
+      if (!body) return toast('Add post copy first.');
+      const scoreText = document.getElementById('pm-score').textContent;
+      const score = parseInt(scoreText, 10) || 60;
+      state.posts.unshift({
+        id: 'p' + Date.now(),
+        subdomain: document.getElementById('pm-subdomain').value,
+        channel: document.getElementById('pm-channel').value,
+        status: document.getElementById('pm-status').value,
+        title, body, score,
+        metrics: { impressions: 0, likes: 0, comments: 0, shares: 0 }
+      });
+      saveState();
+      closeModal('post-modal');
+      toast('Post saved to studio.');
+      renderAll();
+    }
+
+    function deletePost(id) {
+      state.posts = state.posts.filter(p => p.id !== id);
+      saveState(); renderAll(); toast('Post deleted.');
+    }
+
+    function saveLead() {
+      const name = document.getElementById('crm-name').value.trim();
+      if (!name) return toast('Name is required.');
+      state.leads.unshift({
+        id: 'l' + Date.now(),
+        name,
+        org: document.getElementById('crm-org').value.trim() || 'Independent',
+        email: document.getElementById('crm-email').value.trim() || '—',
+        subdomain: document.getElementById('crm-sub').value,
+        stage: document.getElementById('crm-stage').value
+      });
+      saveState(); closeModal('crm-modal'); renderAll(); toast('Lead added.');
+    }
+
+    function deleteLead(id) {
+      state.leads = state.leads.filter(l => l.id !== id);
+      saveState(); renderAll(); toast('Lead removed.');
+    }
+
+    function saveConnection() {
+      const name = document.getElementById('conn-name').value.trim();
+      if (!name) return toast('Account name required.');
+      state.connections.unshift({
+        id: 'c' + Date.now(),
+        name,
+        type: document.getElementById('conn-type').value,
+        handle: document.getElementById('conn-handle').value.trim() || '@eds360',
+        subdomain: document.getElementById('conn-sub').value,
+        active: true,
+        lastSync: 'Just now'
+      });
+      saveState(); closeModal('connect-modal'); renderAll(); toast('Account connected.');
+    }
+
+    function toggleConnection(id) {
+      const c = state.connections.find(x => x.id === id);
+      if (c) { c.active = !c.active; c.lastSync = c.active ? 'Just now' : 'Paused'; saveState(); renderAll(); }
+    }
+
+    function syncConnection(id) {
+      const c = state.connections.find(x => x.id === id);
+      if (c) { c.lastSync = 'Just now'; saveState(); renderAll(); toast(`Synced ${c.name}.`); }
+    }
+
+    function saveFeedback() {
+      const text = document.getElementById('fb-text').value.trim();
+      if (!text) return toast('Enter feedback text.');
+      state.feedback.unshift({
+        id: 'f' + Date.now(),
+        subdomain: document.getElementById('fb-sub').value,
+        sentiment: document.getElementById('fb-sentiment').value,
+        text
+      });
+      document.getElementById('fb-text').value = '';
+      saveState(); closeModal('intel-modal'); renderAll(); toast('Insight logged.');
+    }
+
+    function turnFeedbackIntoPost(id) {
+      const f = state.feedback.find(x => x.id === id);
+      if (f) openPostModal(f.subdomain, 'Addressing Customer Feedback', `We heard you: "${f.text}"\n\nHere is how we are solving this at ${f.subdomain}.eds-360.com. #EDS360`);
+    }
+
+    function markRead(id) {
+      const r = state.requests.find(x => x.id === id);
+      if (r) { r.read = true; saveState(); renderAll(); }
+    }
+
+    function convertReqToLead(id) {
+      const r = state.requests.find(x => x.id === id);
+      if (!r) return;
+      state.leads.unshift({ id: 'l' + Date.now(), name: r.sender, org: r.channel, email: 'via ' + r.channel, subdomain: r.subdomain, stage: 'Lead' });
+      r.read = true; saveState(); renderAll(); toast('Converted to CRM Lead.');
+    }
+
+    function turnReqIntoPost(id) {
+      const r = state.requests.find(x => x.id === id);
+      if (r) openPostModal(r.subdomain, 'FAQ Spotlight', `Great question we received:\n"${r.text}"\n\nFull details at ${r.subdomain}.eds-360.com #EDS360`);
+    }
+
+    function simulateIncomingRequest() {
+      const sub = SUBDOMAINS[Math.floor(Math.random() * SUBDOMAINS.length)].id;
+      state.requests.unshift({
+        id: 'r' + Date.now(),
+        channel: 'LinkedIn DM',
+        sender: 'Alex Rivera',
+        subdomain: sub,
+        text: `Interested in a demo of ${sub}.eds-360.com for our security team.`,
+        read: false,
+        time: 'Just now'
+      });
+      saveState(); renderAll(); toast('New incoming request received.');
+    }
+
+    function saveSettings() {
+      state.settings.baseDomain = document.getElementById('set-base-domain').value.trim() || 'eds-360.com';
+      state.settings.appSubdomain = document.getElementById('set-sub-domain').value.trim();
+      state.settings.brandVoice = document.getElementById('set-voice').value.trim();
+      saveState(); renderAll(); toast('Settings saved.');
+    }
+
+    function resetApp() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = structuredClone(DEFAULT_STATE);
+      saveState(); renderAll(); toast('App reset to defaults.');
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+    async function installPWA() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+      } else {
+        toast('Use your browser menu → "Add to Home Screen" or "Install App".');
+      }
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+
+    renderAll();
+  </script>
 </body>
 </html>
