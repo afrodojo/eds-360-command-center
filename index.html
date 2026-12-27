@@ -2531,6 +2531,20 @@
     }
 
     // Restore verified Supabase session on page load
+    
+    // Handle OAuth / email-verification redirects the moment Supabase parses the URL hash
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      if ((event === 'SIGNED_IN' || event === 'INITIAL_SESSION' || event === 'TOKEN_REFRESHED') && session && session.user) {
+        const email = (session.user.email || '').toLowerCase();
+        const role = SUPER_ADMINS.includes(email) ? 'Super Admin' : 'Team Member';
+        localStorage.setItem('eds360_user', JSON.stringify({ email, role }));
+        const gate = document.getElementById('auth-gate');
+        if (gate) gate.classList.add('hidden');
+        if (event === 'SIGNED_IN' && typeof toast === 'function') {
+          toast('Signed in as ' + (email || 'Meta User'));
+        }
+      }
+    });
     supabaseClient.auth.getSession().then(({ data: { session } }) => {
       if (session?.user?.email && isAllowedWorkEmail(session.user.email)) {
         const email = session.user.email.toLowerCase();
