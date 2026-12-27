@@ -31,7 +31,7 @@
       return new Response(raw, {
         headers: {
           'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*'
+          'Access-Control-Allow-Origin': 'https://c2c.eds-360.com'
         }
       });
     }
@@ -42,7 +42,7 @@
       return new Response(raw, {
         headers: {
           'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*'
+          'Access-Control-Allow-Origin': 'https://c2c.eds-360.com'
         }
       });
     }
