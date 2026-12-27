@@ -434,22 +434,33 @@
     const META_REDIRECT_URI = 'https://c2c.eds-360.com/';
     const META_SCOPES = 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement';
 
-    function signInWithWorkEmail() {
-      const input = document.getElementById('login-email').value.trim().toLowerCase();
+    async function signInWithWorkEmail() {
       const err = document.getElementById('login-error');
-      const parts = input.split('@');
-
-      if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
-        err.textContent = 'Access denied. Only @eds-360.com and @emergingdefensesolutions.com emails are allowed.';
+      try {
+        // Real verification via Cloudflare Access (Zero Trust)
+        const res = await fetch('/cdn-cgi/access/get-identity', { credentials: 'include' });
+        if (!res.ok) {
+          err.textContent = 'No verified SSO session found. Please use Continue with Meta / Instagram or sign in through Cloudflare Access.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const identity = await res.json();
+        const email = (identity.email || '').trim().toLowerCase();
+        const parts = email.split('@');
+        if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
+          err.textContent = 'Access denied. Only verified @eds-360.com and @emergingdefensesolutions.com accounts are allowed.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const role = SUPER_ADMINS.includes(email) ? 'Super Admin' : 'Team Member';
+        localStorage.setItem('eds360_user', JSON.stringify({ email, role }));
+        err.classList.add('hidden');
+        document.getElementById('auth-gate').classList.add('hidden');
+        toast('Verified via SSO: ' + email + ' (' + role + ')');
+      } catch (e) {
+        err.textContent = 'SSO verification unavailable. Please use Continue with Meta / Instagram.';
         err.classList.remove('hidden');
-        return;
       }
-
-      const role = SUPER_ADMINS.includes(input) ? 'Super Admin' : 'Team Member';
-      localStorage.setItem('eds360_user', JSON.stringify({ email: input, role }));
-      err.classList.add('hidden');
-      document.getElementById('auth-gate').classList.add('hidden');
-      toast('Signed in as ' + input + ' (' + role + ')');
     }
 
     function startMetaOAuth() {
@@ -499,22 +510,33 @@
     const META_REDIRECT_URI = 'https://c2c.eds-360.com/';
     const META_SCOPES = 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement';
 
-    function signInWithWorkEmail() {
-      const input = document.getElementById('login-email').value.trim().toLowerCase();
+    async function signInWithWorkEmail() {
       const err = document.getElementById('login-error');
-      const parts = input.split('@');
-
-      if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
-        err.textContent = 'Access denied. Only @eds-360.com and @emergingdefensesolutions.com emails are allowed.';
+      try {
+        // Real verification via Cloudflare Access (Zero Trust)
+        const res = await fetch('/cdn-cgi/access/get-identity', { credentials: 'include' });
+        if (!res.ok) {
+          err.textContent = 'No verified SSO session found. Please use Continue with Meta / Instagram or sign in through Cloudflare Access.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const identity = await res.json();
+        const email = (identity.email || '').trim().toLowerCase();
+        const parts = email.split('@');
+        if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
+          err.textContent = 'Access denied. Only verified @eds-360.com and @emergingdefensesolutions.com accounts are allowed.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const role = SUPER_ADMINS.includes(email) ? 'Super Admin' : 'Team Member';
+        localStorage.setItem('eds360_user', JSON.stringify({ email, role }));
+        err.classList.add('hidden');
+        document.getElementById('auth-gate').classList.add('hidden');
+        toast('Verified via SSO: ' + email + ' (' + role + ')');
+      } catch (e) {
+        err.textContent = 'SSO verification unavailable. Please use Continue with Meta / Instagram.';
         err.classList.remove('hidden');
-        return;
       }
-
-      const role = SUPER_ADMINS.includes(input) ? 'Super Admin' : 'Team Member';
-      localStorage.setItem('eds360_user', JSON.stringify({ email: input, role }));
-      err.classList.add('hidden');
-      document.getElementById('auth-gate').classList.add('hidden');
-      toast('Signed in as ' + input + ' (' + role + ')');
     }
 
     function startMetaOAuth() {
@@ -979,22 +1001,33 @@
     const META_REDIRECT_URI = 'https://c2c.eds-360.com/';
     const META_SCOPES = 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement';
 
-    function signInWithWorkEmail() {
-      const input = document.getElementById('login-email').value.trim().toLowerCase();
+    async function signInWithWorkEmail() {
       const err = document.getElementById('login-error');
-      const parts = input.split('@');
-
-      if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
-        err.textContent = 'Access denied. Only @eds-360.com and @emergingdefensesolutions.com emails are allowed.';
+      try {
+        // Real verification via Cloudflare Access (Zero Trust)
+        const res = await fetch('/cdn-cgi/access/get-identity', { credentials: 'include' });
+        if (!res.ok) {
+          err.textContent = 'No verified SSO session found. Please use Continue with Meta / Instagram or sign in through Cloudflare Access.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const identity = await res.json();
+        const email = (identity.email || '').trim().toLowerCase();
+        const parts = email.split('@');
+        if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
+          err.textContent = 'Access denied. Only verified @eds-360.com and @emergingdefensesolutions.com accounts are allowed.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const role = SUPER_ADMINS.includes(email) ? 'Super Admin' : 'Team Member';
+        localStorage.setItem('eds360_user', JSON.stringify({ email, role }));
+        err.classList.add('hidden');
+        document.getElementById('auth-gate').classList.add('hidden');
+        toast('Verified via SSO: ' + email + ' (' + role + ')');
+      } catch (e) {
+        err.textContent = 'SSO verification unavailable. Please use Continue with Meta / Instagram.';
         err.classList.remove('hidden');
-        return;
       }
-
-      const role = SUPER_ADMINS.includes(input) ? 'Super Admin' : 'Team Member';
-      localStorage.setItem('eds360_user', JSON.stringify({ email: input, role }));
-      err.classList.add('hidden');
-      document.getElementById('auth-gate').classList.add('hidden');
-      toast('Signed in as ' + input + ' (' + role + ')');
     }
 
     function startMetaOAuth() {
@@ -1043,22 +1076,33 @@
     const META_REDIRECT_URI = 'https://c2c.eds-360.com/';
     const META_SCOPES = 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement';
 
-    function signInWithWorkEmail() {
-      const input = document.getElementById('login-email').value.trim().toLowerCase();
+    async function signInWithWorkEmail() {
       const err = document.getElementById('login-error');
-      const parts = input.split('@');
-
-      if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
-        err.textContent = 'Access denied. Only @eds-360.com and @emergingdefensesolutions.com emails are allowed.';
+      try {
+        // Real verification via Cloudflare Access (Zero Trust)
+        const res = await fetch('/cdn-cgi/access/get-identity', { credentials: 'include' });
+        if (!res.ok) {
+          err.textContent = 'No verified SSO session found. Please use Continue with Meta / Instagram or sign in through Cloudflare Access.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const identity = await res.json();
+        const email = (identity.email || '').trim().toLowerCase();
+        const parts = email.split('@');
+        if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
+          err.textContent = 'Access denied. Only verified @eds-360.com and @emergingdefensesolutions.com accounts are allowed.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const role = SUPER_ADMINS.includes(email) ? 'Super Admin' : 'Team Member';
+        localStorage.setItem('eds360_user', JSON.stringify({ email, role }));
+        err.classList.add('hidden');
+        document.getElementById('auth-gate').classList.add('hidden');
+        toast('Verified via SSO: ' + email + ' (' + role + ')');
+      } catch (e) {
+        err.textContent = 'SSO verification unavailable. Please use Continue with Meta / Instagram.';
         err.classList.remove('hidden');
-        return;
       }
-
-      const role = SUPER_ADMINS.includes(input) ? 'Super Admin' : 'Team Member';
-      localStorage.setItem('eds360_user', JSON.stringify({ email: input, role }));
-      err.classList.add('hidden');
-      document.getElementById('auth-gate').classList.add('hidden');
-      toast('Signed in as ' + input + ' (' + role + ')');
     }
 
     function startMetaOAuth() {
@@ -1116,22 +1160,33 @@
     const META_REDIRECT_URI = 'https://c2c.eds-360.com/';
     const META_SCOPES = 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement';
 
-    function signInWithWorkEmail() {
-      const input = document.getElementById('login-email').value.trim().toLowerCase();
+    async function signInWithWorkEmail() {
       const err = document.getElementById('login-error');
-      const parts = input.split('@');
-
-      if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
-        err.textContent = 'Access denied. Only @eds-360.com and @emergingdefensesolutions.com emails are allowed.';
+      try {
+        // Real verification via Cloudflare Access (Zero Trust)
+        const res = await fetch('/cdn-cgi/access/get-identity', { credentials: 'include' });
+        if (!res.ok) {
+          err.textContent = 'No verified SSO session found. Please use Continue with Meta / Instagram or sign in through Cloudflare Access.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const identity = await res.json();
+        const email = (identity.email || '').trim().toLowerCase();
+        const parts = email.split('@');
+        if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
+          err.textContent = 'Access denied. Only verified @eds-360.com and @emergingdefensesolutions.com accounts are allowed.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const role = SUPER_ADMINS.includes(email) ? 'Super Admin' : 'Team Member';
+        localStorage.setItem('eds360_user', JSON.stringify({ email, role }));
+        err.classList.add('hidden');
+        document.getElementById('auth-gate').classList.add('hidden');
+        toast('Verified via SSO: ' + email + ' (' + role + ')');
+      } catch (e) {
+        err.textContent = 'SSO verification unavailable. Please use Continue with Meta / Instagram.';
         err.classList.remove('hidden');
-        return;
       }
-
-      const role = SUPER_ADMINS.includes(input) ? 'Super Admin' : 'Team Member';
-      localStorage.setItem('eds360_user', JSON.stringify({ email: input, role }));
-      err.classList.add('hidden');
-      document.getElementById('auth-gate').classList.add('hidden');
-      toast('Signed in as ' + input + ' (' + role + ')');
     }
 
     function startMetaOAuth() {
@@ -1180,22 +1235,33 @@
     const META_REDIRECT_URI = 'https://c2c.eds-360.com/';
     const META_SCOPES = 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement';
 
-    function signInWithWorkEmail() {
-      const input = document.getElementById('login-email').value.trim().toLowerCase();
+    async function signInWithWorkEmail() {
       const err = document.getElementById('login-error');
-      const parts = input.split('@');
-
-      if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
-        err.textContent = 'Access denied. Only @eds-360.com and @emergingdefensesolutions.com emails are allowed.';
+      try {
+        // Real verification via Cloudflare Access (Zero Trust)
+        const res = await fetch('/cdn-cgi/access/get-identity', { credentials: 'include' });
+        if (!res.ok) {
+          err.textContent = 'No verified SSO session found. Please use Continue with Meta / Instagram or sign in through Cloudflare Access.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const identity = await res.json();
+        const email = (identity.email || '').trim().toLowerCase();
+        const parts = email.split('@');
+        if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
+          err.textContent = 'Access denied. Only verified @eds-360.com and @emergingdefensesolutions.com accounts are allowed.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const role = SUPER_ADMINS.includes(email) ? 'Super Admin' : 'Team Member';
+        localStorage.setItem('eds360_user', JSON.stringify({ email, role }));
+        err.classList.add('hidden');
+        document.getElementById('auth-gate').classList.add('hidden');
+        toast('Verified via SSO: ' + email + ' (' + role + ')');
+      } catch (e) {
+        err.textContent = 'SSO verification unavailable. Please use Continue with Meta / Instagram.';
         err.classList.remove('hidden');
-        return;
       }
-
-      const role = SUPER_ADMINS.includes(input) ? 'Super Admin' : 'Team Member';
-      localStorage.setItem('eds360_user', JSON.stringify({ email: input, role }));
-      err.classList.add('hidden');
-      document.getElementById('auth-gate').classList.add('hidden');
-      toast('Signed in as ' + input + ' (' + role + ')');
     }
 
     function startMetaOAuth() {
@@ -1254,22 +1320,33 @@
     const META_REDIRECT_URI = 'https://c2c.eds-360.com/';
     const META_SCOPES = 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement';
 
-    function signInWithWorkEmail() {
-      const input = document.getElementById('login-email').value.trim().toLowerCase();
+    async function signInWithWorkEmail() {
       const err = document.getElementById('login-error');
-      const parts = input.split('@');
-
-      if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
-        err.textContent = 'Access denied. Only @eds-360.com and @emergingdefensesolutions.com emails are allowed.';
+      try {
+        // Real verification via Cloudflare Access (Zero Trust)
+        const res = await fetch('/cdn-cgi/access/get-identity', { credentials: 'include' });
+        if (!res.ok) {
+          err.textContent = 'No verified SSO session found. Please use Continue with Meta / Instagram or sign in through Cloudflare Access.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const identity = await res.json();
+        const email = (identity.email || '').trim().toLowerCase();
+        const parts = email.split('@');
+        if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
+          err.textContent = 'Access denied. Only verified @eds-360.com and @emergingdefensesolutions.com accounts are allowed.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const role = SUPER_ADMINS.includes(email) ? 'Super Admin' : 'Team Member';
+        localStorage.setItem('eds360_user', JSON.stringify({ email, role }));
+        err.classList.add('hidden');
+        document.getElementById('auth-gate').classList.add('hidden');
+        toast('Verified via SSO: ' + email + ' (' + role + ')');
+      } catch (e) {
+        err.textContent = 'SSO verification unavailable. Please use Continue with Meta / Instagram.';
         err.classList.remove('hidden');
-        return;
       }
-
-      const role = SUPER_ADMINS.includes(input) ? 'Super Admin' : 'Team Member';
-      localStorage.setItem('eds360_user', JSON.stringify({ email: input, role }));
-      err.classList.add('hidden');
-      document.getElementById('auth-gate').classList.add('hidden');
-      toast('Signed in as ' + input + ' (' + role + ')');
     }
 
     function startMetaOAuth() {
@@ -1318,22 +1395,33 @@
     const META_REDIRECT_URI = 'https://c2c.eds-360.com/';
     const META_SCOPES = 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement';
 
-    function signInWithWorkEmail() {
-      const input = document.getElementById('login-email').value.trim().toLowerCase();
+    async function signInWithWorkEmail() {
       const err = document.getElementById('login-error');
-      const parts = input.split('@');
-
-      if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
-        err.textContent = 'Access denied. Only @eds-360.com and @emergingdefensesolutions.com emails are allowed.';
+      try {
+        // Real verification via Cloudflare Access (Zero Trust)
+        const res = await fetch('/cdn-cgi/access/get-identity', { credentials: 'include' });
+        if (!res.ok) {
+          err.textContent = 'No verified SSO session found. Please use Continue with Meta / Instagram or sign in through Cloudflare Access.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const identity = await res.json();
+        const email = (identity.email || '').trim().toLowerCase();
+        const parts = email.split('@');
+        if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
+          err.textContent = 'Access denied. Only verified @eds-360.com and @emergingdefensesolutions.com accounts are allowed.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const role = SUPER_ADMINS.includes(email) ? 'Super Admin' : 'Team Member';
+        localStorage.setItem('eds360_user', JSON.stringify({ email, role }));
+        err.classList.add('hidden');
+        document.getElementById('auth-gate').classList.add('hidden');
+        toast('Verified via SSO: ' + email + ' (' + role + ')');
+      } catch (e) {
+        err.textContent = 'SSO verification unavailable. Please use Continue with Meta / Instagram.';
         err.classList.remove('hidden');
-        return;
       }
-
-      const role = SUPER_ADMINS.includes(input) ? 'Super Admin' : 'Team Member';
-      localStorage.setItem('eds360_user', JSON.stringify({ email: input, role }));
-      err.classList.add('hidden');
-      document.getElementById('auth-gate').classList.add('hidden');
-      toast('Signed in as ' + input + ' (' + role + ')');
     }
 
     function startMetaOAuth() {
@@ -1382,22 +1470,33 @@
     const META_REDIRECT_URI = 'https://c2c.eds-360.com/';
     const META_SCOPES = 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement';
 
-    function signInWithWorkEmail() {
-      const input = document.getElementById('login-email').value.trim().toLowerCase();
+    async function signInWithWorkEmail() {
       const err = document.getElementById('login-error');
-      const parts = input.split('@');
-
-      if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
-        err.textContent = 'Access denied. Only @eds-360.com and @emergingdefensesolutions.com emails are allowed.';
+      try {
+        // Real verification via Cloudflare Access (Zero Trust)
+        const res = await fetch('/cdn-cgi/access/get-identity', { credentials: 'include' });
+        if (!res.ok) {
+          err.textContent = 'No verified SSO session found. Please use Continue with Meta / Instagram or sign in through Cloudflare Access.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const identity = await res.json();
+        const email = (identity.email || '').trim().toLowerCase();
+        const parts = email.split('@');
+        if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
+          err.textContent = 'Access denied. Only verified @eds-360.com and @emergingdefensesolutions.com accounts are allowed.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const role = SUPER_ADMINS.includes(email) ? 'Super Admin' : 'Team Member';
+        localStorage.setItem('eds360_user', JSON.stringify({ email, role }));
+        err.classList.add('hidden');
+        document.getElementById('auth-gate').classList.add('hidden');
+        toast('Verified via SSO: ' + email + ' (' + role + ')');
+      } catch (e) {
+        err.textContent = 'SSO verification unavailable. Please use Continue with Meta / Instagram.';
         err.classList.remove('hidden');
-        return;
       }
-
-      const role = SUPER_ADMINS.includes(input) ? 'Super Admin' : 'Team Member';
-      localStorage.setItem('eds360_user', JSON.stringify({ email: input, role }));
-      err.classList.add('hidden');
-      document.getElementById('auth-gate').classList.add('hidden');
-      toast('Signed in as ' + input + ' (' + role + ')');
     }
 
     function startMetaOAuth() {
@@ -1454,22 +1553,33 @@
     const META_REDIRECT_URI = 'https://c2c.eds-360.com/';
     const META_SCOPES = 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement';
 
-    function signInWithWorkEmail() {
-      const input = document.getElementById('login-email').value.trim().toLowerCase();
+    async function signInWithWorkEmail() {
       const err = document.getElementById('login-error');
-      const parts = input.split('@');
-
-      if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
-        err.textContent = 'Access denied. Only @eds-360.com and @emergingdefensesolutions.com emails are allowed.';
+      try {
+        // Real verification via Cloudflare Access (Zero Trust)
+        const res = await fetch('/cdn-cgi/access/get-identity', { credentials: 'include' });
+        if (!res.ok) {
+          err.textContent = 'No verified SSO session found. Please use Continue with Meta / Instagram or sign in through Cloudflare Access.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const identity = await res.json();
+        const email = (identity.email || '').trim().toLowerCase();
+        const parts = email.split('@');
+        if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
+          err.textContent = 'Access denied. Only verified @eds-360.com and @emergingdefensesolutions.com accounts are allowed.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const role = SUPER_ADMINS.includes(email) ? 'Super Admin' : 'Team Member';
+        localStorage.setItem('eds360_user', JSON.stringify({ email, role }));
+        err.classList.add('hidden');
+        document.getElementById('auth-gate').classList.add('hidden');
+        toast('Verified via SSO: ' + email + ' (' + role + ')');
+      } catch (e) {
+        err.textContent = 'SSO verification unavailable. Please use Continue with Meta / Instagram.';
         err.classList.remove('hidden');
-        return;
       }
-
-      const role = SUPER_ADMINS.includes(input) ? 'Super Admin' : 'Team Member';
-      localStorage.setItem('eds360_user', JSON.stringify({ email: input, role }));
-      err.classList.add('hidden');
-      document.getElementById('auth-gate').classList.add('hidden');
-      toast('Signed in as ' + input + ' (' + role + ')');
     }
 
     function startMetaOAuth() {
@@ -1523,22 +1633,33 @@
     const META_REDIRECT_URI = 'https://c2c.eds-360.com/';
     const META_SCOPES = 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement';
 
-    function signInWithWorkEmail() {
-      const input = document.getElementById('login-email').value.trim().toLowerCase();
+    async function signInWithWorkEmail() {
       const err = document.getElementById('login-error');
-      const parts = input.split('@');
-
-      if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
-        err.textContent = 'Access denied. Only @eds-360.com and @emergingdefensesolutions.com emails are allowed.';
+      try {
+        // Real verification via Cloudflare Access (Zero Trust)
+        const res = await fetch('/cdn-cgi/access/get-identity', { credentials: 'include' });
+        if (!res.ok) {
+          err.textContent = 'No verified SSO session found. Please use Continue with Meta / Instagram or sign in through Cloudflare Access.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const identity = await res.json();
+        const email = (identity.email || '').trim().toLowerCase();
+        const parts = email.split('@');
+        if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
+          err.textContent = 'Access denied. Only verified @eds-360.com and @emergingdefensesolutions.com accounts are allowed.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const role = SUPER_ADMINS.includes(email) ? 'Super Admin' : 'Team Member';
+        localStorage.setItem('eds360_user', JSON.stringify({ email, role }));
+        err.classList.add('hidden');
+        document.getElementById('auth-gate').classList.add('hidden');
+        toast('Verified via SSO: ' + email + ' (' + role + ')');
+      } catch (e) {
+        err.textContent = 'SSO verification unavailable. Please use Continue with Meta / Instagram.';
         err.classList.remove('hidden');
-        return;
       }
-
-      const role = SUPER_ADMINS.includes(input) ? 'Super Admin' : 'Team Member';
-      localStorage.setItem('eds360_user', JSON.stringify({ email: input, role }));
-      err.classList.add('hidden');
-      document.getElementById('auth-gate').classList.add('hidden');
-      toast('Signed in as ' + input + ' (' + role + ')');
     }
 
     function startMetaOAuth() {
@@ -1589,22 +1710,33 @@
     const META_REDIRECT_URI = 'https://c2c.eds-360.com/';
     const META_SCOPES = 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement';
 
-    function signInWithWorkEmail() {
-      const input = document.getElementById('login-email').value.trim().toLowerCase();
+    async function signInWithWorkEmail() {
       const err = document.getElementById('login-error');
-      const parts = input.split('@');
-
-      if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
-        err.textContent = 'Access denied. Only @eds-360.com and @emergingdefensesolutions.com emails are allowed.';
+      try {
+        // Real verification via Cloudflare Access (Zero Trust)
+        const res = await fetch('/cdn-cgi/access/get-identity', { credentials: 'include' });
+        if (!res.ok) {
+          err.textContent = 'No verified SSO session found. Please use Continue with Meta / Instagram or sign in through Cloudflare Access.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const identity = await res.json();
+        const email = (identity.email || '').trim().toLowerCase();
+        const parts = email.split('@');
+        if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
+          err.textContent = 'Access denied. Only verified @eds-360.com and @emergingdefensesolutions.com accounts are allowed.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const role = SUPER_ADMINS.includes(email) ? 'Super Admin' : 'Team Member';
+        localStorage.setItem('eds360_user', JSON.stringify({ email, role }));
+        err.classList.add('hidden');
+        document.getElementById('auth-gate').classList.add('hidden');
+        toast('Verified via SSO: ' + email + ' (' + role + ')');
+      } catch (e) {
+        err.textContent = 'SSO verification unavailable. Please use Continue with Meta / Instagram.';
         err.classList.remove('hidden');
-        return;
       }
-
-      const role = SUPER_ADMINS.includes(input) ? 'Super Admin' : 'Team Member';
-      localStorage.setItem('eds360_user', JSON.stringify({ email: input, role }));
-      err.classList.add('hidden');
-      document.getElementById('auth-gate').classList.add('hidden');
-      toast('Signed in as ' + input + ' (' + role + ')');
     }
 
     function startMetaOAuth() {
@@ -1667,22 +1799,33 @@
     const META_REDIRECT_URI = 'https://c2c.eds-360.com/';
     const META_SCOPES = 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement';
 
-    function signInWithWorkEmail() {
-      const input = document.getElementById('login-email').value.trim().toLowerCase();
+    async function signInWithWorkEmail() {
       const err = document.getElementById('login-error');
-      const parts = input.split('@');
-
-      if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
-        err.textContent = 'Access denied. Only @eds-360.com and @emergingdefensesolutions.com emails are allowed.';
+      try {
+        // Real verification via Cloudflare Access (Zero Trust)
+        const res = await fetch('/cdn-cgi/access/get-identity', { credentials: 'include' });
+        if (!res.ok) {
+          err.textContent = 'No verified SSO session found. Please use Continue with Meta / Instagram or sign in through Cloudflare Access.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const identity = await res.json();
+        const email = (identity.email || '').trim().toLowerCase();
+        const parts = email.split('@');
+        if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
+          err.textContent = 'Access denied. Only verified @eds-360.com and @emergingdefensesolutions.com accounts are allowed.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const role = SUPER_ADMINS.includes(email) ? 'Super Admin' : 'Team Member';
+        localStorage.setItem('eds360_user', JSON.stringify({ email, role }));
+        err.classList.add('hidden');
+        document.getElementById('auth-gate').classList.add('hidden');
+        toast('Verified via SSO: ' + email + ' (' + role + ')');
+      } catch (e) {
+        err.textContent = 'SSO verification unavailable. Please use Continue with Meta / Instagram.';
         err.classList.remove('hidden');
-        return;
       }
-
-      const role = SUPER_ADMINS.includes(input) ? 'Super Admin' : 'Team Member';
-      localStorage.setItem('eds360_user', JSON.stringify({ email: input, role }));
-      err.classList.add('hidden');
-      document.getElementById('auth-gate').classList.add('hidden');
-      toast('Signed in as ' + input + ' (' + role + ')');
     }
 
     function startMetaOAuth() {
@@ -1733,22 +1876,33 @@
     const META_REDIRECT_URI = 'https://c2c.eds-360.com/';
     const META_SCOPES = 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement';
 
-    function signInWithWorkEmail() {
-      const input = document.getElementById('login-email').value.trim().toLowerCase();
+    async function signInWithWorkEmail() {
       const err = document.getElementById('login-error');
-      const parts = input.split('@');
-
-      if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
-        err.textContent = 'Access denied. Only @eds-360.com and @emergingdefensesolutions.com emails are allowed.';
+      try {
+        // Real verification via Cloudflare Access (Zero Trust)
+        const res = await fetch('/cdn-cgi/access/get-identity', { credentials: 'include' });
+        if (!res.ok) {
+          err.textContent = 'No verified SSO session found. Please use Continue with Meta / Instagram or sign in through Cloudflare Access.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const identity = await res.json();
+        const email = (identity.email || '').trim().toLowerCase();
+        const parts = email.split('@');
+        if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
+          err.textContent = 'Access denied. Only verified @eds-360.com and @emergingdefensesolutions.com accounts are allowed.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const role = SUPER_ADMINS.includes(email) ? 'Super Admin' : 'Team Member';
+        localStorage.setItem('eds360_user', JSON.stringify({ email, role }));
+        err.classList.add('hidden');
+        document.getElementById('auth-gate').classList.add('hidden');
+        toast('Verified via SSO: ' + email + ' (' + role + ')');
+      } catch (e) {
+        err.textContent = 'SSO verification unavailable. Please use Continue with Meta / Instagram.';
         err.classList.remove('hidden');
-        return;
       }
-
-      const role = SUPER_ADMINS.includes(input) ? 'Super Admin' : 'Team Member';
-      localStorage.setItem('eds360_user', JSON.stringify({ email: input, role }));
-      err.classList.add('hidden');
-      document.getElementById('auth-gate').classList.add('hidden');
-      toast('Signed in as ' + input + ' (' + role + ')');
     }
 
     function startMetaOAuth() {
@@ -1798,22 +1952,33 @@
     const META_REDIRECT_URI = 'https://c2c.eds-360.com/';
     const META_SCOPES = 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement';
 
-    function signInWithWorkEmail() {
-      const input = document.getElementById('login-email').value.trim().toLowerCase();
+    async function signInWithWorkEmail() {
       const err = document.getElementById('login-error');
-      const parts = input.split('@');
-
-      if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
-        err.textContent = 'Access denied. Only @eds-360.com and @emergingdefensesolutions.com emails are allowed.';
+      try {
+        // Real verification via Cloudflare Access (Zero Trust)
+        const res = await fetch('/cdn-cgi/access/get-identity', { credentials: 'include' });
+        if (!res.ok) {
+          err.textContent = 'No verified SSO session found. Please use Continue with Meta / Instagram or sign in through Cloudflare Access.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const identity = await res.json();
+        const email = (identity.email || '').trim().toLowerCase();
+        const parts = email.split('@');
+        if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
+          err.textContent = 'Access denied. Only verified @eds-360.com and @emergingdefensesolutions.com accounts are allowed.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const role = SUPER_ADMINS.includes(email) ? 'Super Admin' : 'Team Member';
+        localStorage.setItem('eds360_user', JSON.stringify({ email, role }));
+        err.classList.add('hidden');
+        document.getElementById('auth-gate').classList.add('hidden');
+        toast('Verified via SSO: ' + email + ' (' + role + ')');
+      } catch (e) {
+        err.textContent = 'SSO verification unavailable. Please use Continue with Meta / Instagram.';
         err.classList.remove('hidden');
-        return;
       }
-
-      const role = SUPER_ADMINS.includes(input) ? 'Super Admin' : 'Team Member';
-      localStorage.setItem('eds360_user', JSON.stringify({ email: input, role }));
-      err.classList.add('hidden');
-      document.getElementById('auth-gate').classList.add('hidden');
-      toast('Signed in as ' + input + ' (' + role + ')');
     }
 
     function startMetaOAuth() {
@@ -1878,22 +2043,33 @@
     const META_REDIRECT_URI = 'https://c2c.eds-360.com/';
     const META_SCOPES = 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement';
 
-    function signInWithWorkEmail() {
-      const input = document.getElementById('login-email').value.trim().toLowerCase();
+    async function signInWithWorkEmail() {
       const err = document.getElementById('login-error');
-      const parts = input.split('@');
-
-      if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
-        err.textContent = 'Access denied. Only @eds-360.com and @emergingdefensesolutions.com emails are allowed.';
+      try {
+        // Real verification via Cloudflare Access (Zero Trust)
+        const res = await fetch('/cdn-cgi/access/get-identity', { credentials: 'include' });
+        if (!res.ok) {
+          err.textContent = 'No verified SSO session found. Please use Continue with Meta / Instagram or sign in through Cloudflare Access.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const identity = await res.json();
+        const email = (identity.email || '').trim().toLowerCase();
+        const parts = email.split('@');
+        if (parts.length !== 2 || !ALLOWED_DOMAINS.includes(parts[1])) {
+          err.textContent = 'Access denied. Only verified @eds-360.com and @emergingdefensesolutions.com accounts are allowed.';
+          err.classList.remove('hidden');
+          return;
+        }
+        const role = SUPER_ADMINS.includes(email) ? 'Super Admin' : 'Team Member';
+        localStorage.setItem('eds360_user', JSON.stringify({ email, role }));
+        err.classList.add('hidden');
+        document.getElementById('auth-gate').classList.add('hidden');
+        toast('Verified via SSO: ' + email + ' (' + role + ')');
+      } catch (e) {
+        err.textContent = 'SSO verification unavailable. Please use Continue with Meta / Instagram.';
         err.classList.remove('hidden');
-        return;
       }
-
-      const role = SUPER_ADMINS.includes(input) ? 'Super Admin' : 'Team Member';
-      localStorage.setItem('eds360_user', JSON.stringify({ email: input, role }));
-      err.classList.add('hidden');
-      document.getElementById('auth-gate').classList.add('hidden');
-      toast('Signed in as ' + input + ' (' + role + ')');
     }
 
     function startMetaOAuth() {
