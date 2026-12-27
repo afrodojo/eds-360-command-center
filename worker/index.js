@@ -41,6 +41,48 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
+    // Fetch live Instagram & Page insights (views, viewers, likes, comments, interactions)
+    if (request.method === 'GET' && url.pathname === '/api/meta/insights') {
+      const userId = url.searchParams.get('userId') || 'default';
+      const stored = await env.EDS_AGENT_KV.get(meta_token: + userId, { type: 'json' });
+      if (!stored?.access_token) {
+        return new Response(JSON.stringify({ error: 'Meta account not connected' }), {
+          status: 401,
+          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+        });
+      }
+
+      const token = encodeURIComponent(stored.access_token);
+      const pagesRes = await fetch(
+        'https://graph.facebook.com/v20.0/me/accounts?fields=id,name,access_token,instagram_business_account&access_token=' + token
+      );
+      const pagesData = await pagesRes.json();
+      const page = pagesData.data?.[0];
+      const igId = page?.instagram_business_account?.id;
+
+      if (!igId) {
+        return new Response(JSON.stringify({ error: 'No Instagram Business account linked to this Page' }), {
+          status: 404,
+          headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+        });
+      }
+
+      const insightsRes = await fetch(
+        'https://graph.facebook.com/v20.0/' + igId + '/insights?metric=views,viewers,profile_views&period=day&metric_type=total_value&access_token=' + token
+      );
+      const insights = await insightsRes.json();
+
+      const mediaRes = await fetch(
+        'https://graph.facebook.com/v20.0/' + igId + '/media?fields=id,caption,media_type,timestamp,like_count,comments_count&limit=10&access_token=' + token
+      );
+      const media = await mediaRes.json();
+
+      return new Response(JSON.stringify({ page: page.name, igId, insights, media }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+      });
+    }
+
     // Handle CORS preflight
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: corsHeaders() });
