@@ -482,13 +482,17 @@
       }
     }
 
-    function startMetaOAuth() {
-      const oauthUrl =
-        'https://www.facebook.com/v20.0/dialog/oauth?client_id=' + encodeURIComponent(META_APP_ID) +
-        '&redirect_uri=' + encodeURIComponent(META_REDIRECT_URI) +
-        '&scope=' + encodeURIComponent(META_SCOPES) +
-        '&response_type=code';
-      window.location.href = oauthUrl;
+        async function startMetaOAuth() {
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'facebook',
+        options: {
+          redirectTo: 'https://c2c.eds-360.com/',
+          scopes: 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement'
+        }
+      });
+      if (error) {
+        showAuthMsg('login-error', error.message);
+      }
     }
 
     function signOut() {
@@ -573,13 +577,17 @@
       }
     }
 
-    function startMetaOAuth() {
-      const oauthUrl =
-        'https://www.facebook.com/v20.0/dialog/oauth?client_id=' + encodeURIComponent(META_APP_ID) +
-        '&redirect_uri=' + encodeURIComponent(META_REDIRECT_URI) +
-        '&scope=' + encodeURIComponent(META_SCOPES) +
-        '&response_type=code';
-      window.location.href = oauthUrl;
+        async function startMetaOAuth() {
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'facebook',
+        options: {
+          redirectTo: 'https://c2c.eds-360.com/',
+          scopes: 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement'
+        }
+      });
+      if (error) {
+        showAuthMsg('login-error', error.message);
+      }
     }
 
     function signOut() {
@@ -1079,13 +1087,17 @@
       }
     }
 
-    function startMetaOAuth() {
-      const oauthUrl =
-        'https://www.facebook.com/v20.0/dialog/oauth?client_id=' + encodeURIComponent(META_APP_ID) +
-        '&redirect_uri=' + encodeURIComponent(META_REDIRECT_URI) +
-        '&scope=' + encodeURIComponent(META_SCOPES) +
-        '&response_type=code';
-      window.location.href = oauthUrl;
+        async function startMetaOAuth() {
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'facebook',
+        options: {
+          redirectTo: 'https://c2c.eds-360.com/',
+          scopes: 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement'
+        }
+      });
+      if (error) {
+        showAuthMsg('login-error', error.message);
+      }
     }
 
     function signOut() {
@@ -1169,13 +1181,17 @@
       }
     }
 
-    function startMetaOAuth() {
-      const oauthUrl =
-        'https://www.facebook.com/v20.0/dialog/oauth?client_id=' + encodeURIComponent(META_APP_ID) +
-        '&redirect_uri=' + encodeURIComponent(META_REDIRECT_URI) +
-        '&scope=' + encodeURIComponent(META_SCOPES) +
-        '&response_type=code';
-      window.location.href = oauthUrl;
+        async function startMetaOAuth() {
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'facebook',
+        options: {
+          redirectTo: 'https://c2c.eds-360.com/',
+          scopes: 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement'
+        }
+      });
+      if (error) {
+        showAuthMsg('login-error', error.message);
+      }
     }
 
     function signOut() {
@@ -1268,13 +1284,17 @@
       }
     }
 
-    function startMetaOAuth() {
-      const oauthUrl =
-        'https://www.facebook.com/v20.0/dialog/oauth?client_id=' + encodeURIComponent(META_APP_ID) +
-        '&redirect_uri=' + encodeURIComponent(META_REDIRECT_URI) +
-        '&scope=' + encodeURIComponent(META_SCOPES) +
-        '&response_type=code';
-      window.location.href = oauthUrl;
+        async function startMetaOAuth() {
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'facebook',
+        options: {
+          redirectTo: 'https://c2c.eds-360.com/',
+          scopes: 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement'
+        }
+      });
+      if (error) {
+        showAuthMsg('login-error', error.message);
+      }
     }
 
     function signOut() {
@@ -1358,13 +1378,17 @@
       }
     }
 
-    function startMetaOAuth() {
-      const oauthUrl =
-        'https://www.facebook.com/v20.0/dialog/oauth?client_id=' + encodeURIComponent(META_APP_ID) +
-        '&redirect_uri=' + encodeURIComponent(META_REDIRECT_URI) +
-        '&scope=' + encodeURIComponent(META_SCOPES) +
-        '&response_type=code';
-      window.location.href = oauthUrl;
+        async function startMetaOAuth() {
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'facebook',
+        options: {
+          redirectTo: 'https://c2c.eds-360.com/',
+          scopes: 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement'
+        }
+      });
+      if (error) {
+        showAuthMsg('login-error', error.message);
+      }
     }
 
     function signOut() {
@@ -1458,13 +1482,17 @@
       }
     }
 
-    function startMetaOAuth() {
-      const oauthUrl =
-        'https://www.facebook.com/v20.0/dialog/oauth?client_id=' + encodeURIComponent(META_APP_ID) +
-        '&redirect_uri=' + encodeURIComponent(META_REDIRECT_URI) +
-        '&scope=' + encodeURIComponent(META_SCOPES) +
-        '&response_type=code';
-      window.location.href = oauthUrl;
+        async function startMetaOAuth() {
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'facebook',
+        options: {
+          redirectTo: 'https://c2c.eds-360.com/',
+          scopes: 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement'
+        }
+      });
+      if (error) {
+        showAuthMsg('login-error', error.message);
+      }
     }
 
     function signOut() {
@@ -1548,13 +1576,17 @@
       }
     }
 
-    function startMetaOAuth() {
-      const oauthUrl =
-        'https://www.facebook.com/v20.0/dialog/oauth?client_id=' + encodeURIComponent(META_APP_ID) +
-        '&redirect_uri=' + encodeURIComponent(META_REDIRECT_URI) +
-        '&scope=' + encodeURIComponent(META_SCOPES) +
-        '&response_type=code';
-      window.location.href = oauthUrl;
+        async function startMetaOAuth() {
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'facebook',
+        options: {
+          redirectTo: 'https://c2c.eds-360.com/',
+          scopes: 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement'
+        }
+      });
+      if (error) {
+        showAuthMsg('login-error', error.message);
+      }
     }
 
     function signOut() {
@@ -1638,13 +1670,17 @@
       }
     }
 
-    function startMetaOAuth() {
-      const oauthUrl =
-        'https://www.facebook.com/v20.0/dialog/oauth?client_id=' + encodeURIComponent(META_APP_ID) +
-        '&redirect_uri=' + encodeURIComponent(META_REDIRECT_URI) +
-        '&scope=' + encodeURIComponent(META_SCOPES) +
-        '&response_type=code';
-      window.location.href = oauthUrl;
+        async function startMetaOAuth() {
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'facebook',
+        options: {
+          redirectTo: 'https://c2c.eds-360.com/',
+          scopes: 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement'
+        }
+      });
+      if (error) {
+        showAuthMsg('login-error', error.message);
+      }
     }
 
     function signOut() {
@@ -1736,13 +1772,17 @@
       }
     }
 
-    function startMetaOAuth() {
-      const oauthUrl =
-        'https://www.facebook.com/v20.0/dialog/oauth?client_id=' + encodeURIComponent(META_APP_ID) +
-        '&redirect_uri=' + encodeURIComponent(META_REDIRECT_URI) +
-        '&scope=' + encodeURIComponent(META_SCOPES) +
-        '&response_type=code';
-      window.location.href = oauthUrl;
+        async function startMetaOAuth() {
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'facebook',
+        options: {
+          redirectTo: 'https://c2c.eds-360.com/',
+          scopes: 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement'
+        }
+      });
+      if (error) {
+        showAuthMsg('login-error', error.message);
+      }
     }
 
     function signOut() {
@@ -1831,13 +1871,17 @@
       }
     }
 
-    function startMetaOAuth() {
-      const oauthUrl =
-        'https://www.facebook.com/v20.0/dialog/oauth?client_id=' + encodeURIComponent(META_APP_ID) +
-        '&redirect_uri=' + encodeURIComponent(META_REDIRECT_URI) +
-        '&scope=' + encodeURIComponent(META_SCOPES) +
-        '&response_type=code';
-      window.location.href = oauthUrl;
+        async function startMetaOAuth() {
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'facebook',
+        options: {
+          redirectTo: 'https://c2c.eds-360.com/',
+          scopes: 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement'
+        }
+      });
+      if (error) {
+        showAuthMsg('login-error', error.message);
+      }
     }
 
     function signOut() {
@@ -1923,13 +1967,17 @@
       }
     }
 
-    function startMetaOAuth() {
-      const oauthUrl =
-        'https://www.facebook.com/v20.0/dialog/oauth?client_id=' + encodeURIComponent(META_APP_ID) +
-        '&redirect_uri=' + encodeURIComponent(META_REDIRECT_URI) +
-        '&scope=' + encodeURIComponent(META_SCOPES) +
-        '&response_type=code';
-      window.location.href = oauthUrl;
+        async function startMetaOAuth() {
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'facebook',
+        options: {
+          redirectTo: 'https://c2c.eds-360.com/',
+          scopes: 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement'
+        }
+      });
+      if (error) {
+        showAuthMsg('login-error', error.message);
+      }
     }
 
     function signOut() {
@@ -2027,13 +2075,17 @@
       }
     }
 
-    function startMetaOAuth() {
-      const oauthUrl =
-        'https://www.facebook.com/v20.0/dialog/oauth?client_id=' + encodeURIComponent(META_APP_ID) +
-        '&redirect_uri=' + encodeURIComponent(META_REDIRECT_URI) +
-        '&scope=' + encodeURIComponent(META_SCOPES) +
-        '&response_type=code';
-      window.location.href = oauthUrl;
+        async function startMetaOAuth() {
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'facebook',
+        options: {
+          redirectTo: 'https://c2c.eds-360.com/',
+          scopes: 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement'
+        }
+      });
+      if (error) {
+        showAuthMsg('login-error', error.message);
+      }
     }
 
     function signOut() {
@@ -2119,13 +2171,17 @@
       }
     }
 
-    function startMetaOAuth() {
-      const oauthUrl =
-        'https://www.facebook.com/v20.0/dialog/oauth?client_id=' + encodeURIComponent(META_APP_ID) +
-        '&redirect_uri=' + encodeURIComponent(META_REDIRECT_URI) +
-        '&scope=' + encodeURIComponent(META_SCOPES) +
-        '&response_type=code';
-      window.location.href = oauthUrl;
+        async function startMetaOAuth() {
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'facebook',
+        options: {
+          redirectTo: 'https://c2c.eds-360.com/',
+          scopes: 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement'
+        }
+      });
+      if (error) {
+        showAuthMsg('login-error', error.message);
+      }
     }
 
     function signOut() {
@@ -2210,13 +2266,17 @@
       }
     }
 
-    function startMetaOAuth() {
-      const oauthUrl =
-        'https://www.facebook.com/v20.0/dialog/oauth?client_id=' + encodeURIComponent(META_APP_ID) +
-        '&redirect_uri=' + encodeURIComponent(META_REDIRECT_URI) +
-        '&scope=' + encodeURIComponent(META_SCOPES) +
-        '&response_type=code';
-      window.location.href = oauthUrl;
+        async function startMetaOAuth() {
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'facebook',
+        options: {
+          redirectTo: 'https://c2c.eds-360.com/',
+          scopes: 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement'
+        }
+      });
+      if (error) {
+        showAuthMsg('login-error', error.message);
+      }
     }
 
     function signOut() {
@@ -2316,13 +2376,17 @@
       }
     }
 
-    function startMetaOAuth() {
-      const oauthUrl =
-        'https://www.facebook.com/v20.0/dialog/oauth?client_id=' + encodeURIComponent(META_APP_ID) +
-        '&redirect_uri=' + encodeURIComponent(META_REDIRECT_URI) +
-        '&scope=' + encodeURIComponent(META_SCOPES) +
-        '&response_type=code';
-      window.location.href = oauthUrl;
+        async function startMetaOAuth() {
+      const { error } = await supabaseClient.auth.signInWithOAuth({
+        provider: 'facebook',
+        options: {
+          redirectTo: 'https://c2c.eds-360.com/',
+          scopes: 'instagram_basic,instagram_branded_content_ads_brand,pages_show_list,pages_read_engagement'
+        }
+      });
+      if (error) {
+        showAuthMsg('login-error', error.message);
+      }
     }
 
     function signOut() {
