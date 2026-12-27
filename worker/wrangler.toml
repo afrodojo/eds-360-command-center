@@ -1,0 +1,10 @@
+﻿name = "eds-360-agent"
+main = "index.js"
+compatibility_date = "2026-01-01"
+
+[[kv_namespaces]]
+binding = "EDS_AGENT_KV"
+id = "2df7e303c01c49f7a1ce8ac141ba68a9"
+
+[triggers]
+crons = ["0 */6 * * *"]
