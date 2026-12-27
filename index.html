@@ -30,10 +30,11 @@
     .glass { background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(12px); }
     .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="min-h-screen flex flex-col md:flex-row overflow-x-hidden font-sans antialiased">
 
-  <!-- Login & Meta OAuth Gate (Required for Meta App Review Screencast) -->
+  <!-- Supabase Auth Gate (Email/Password, Passkeys, Forgot Password + Meta OAuth) -->
 <div id="auth-gate" class="fixed inset-0 z-[100] bg-slate-950 flex items-center justify-center p-4">
   <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-5">
     <div class="flex items-center gap-3">
@@ -47,12 +48,30 @@
     <div class="space-y-3">
       <div>
         <label class="block text-xs text-slate-400 mb-1">Work Email</label>
-        <input id="login-email" type="email" placeholder="name@eds-360.com" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-sky-500" />
-        <p class="text-[11px] text-slate-500 mt-1">Allowed domains: <span class="font-mono text-slate-300">eds-360.com</span>, <span class="font-mono text-slate-300">emergingdefensesolutions.com</span></p>
+        <input id="login-email" type="email" autocomplete="username webauthn" placeholder="name@eds-360.com" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-sky-500" />
       </div>
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <label class="block text-xs text-slate-400">Password</label>
+          <button type="button" onclick="resetPassword()" class="text-[11px] text-sky-400 hover:underline">Forgot password?</button>
+        </div>
+        <input id="login-password" type="password" autocomplete="current-password" placeholder="••••••••" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-sky-500" />
+      </div>
+
       <p id="login-error" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-lg px-3 py-2"></p>
-      <button onclick="signInWithWorkEmail()" class="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm py-2.5 rounded-xl transition">
-        Sign In to Command Center
+      <p id="login-status" class="hidden text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-3 py-2"></p>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="signInWithPassword()" class="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm py-2.5 rounded-xl transition">
+          Sign In
+        </button>
+        <button type="button" onclick="signUpWithPassword()" class="w-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-sm py-2.5 rounded-xl transition">
+          Create Account
+        </button>
+      </div>
+
+      <button type="button" onclick="signInWithPasskey()" class="w-full bg-slate-800 hover:bg-slate-700 border border-sky-500/40 text-sky-300 font-semibold text-sm py-2.5 rounded-xl transition">
+        Sign in with Passkey (Biometric / Key)
       </button>
     </div>
 
@@ -62,7 +81,7 @@
       <div class="flex-grow border-t border-slate-800"></div>
     </div>
 
-    <button onclick="startMetaOAuth()" class="w-full bg-[#1877F2] hover:bg-[#166FE5] text-white font-semibold text-sm py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+    <button type="button" onclick="startMetaOAuth()" class="w-full bg-[#1877F2] hover:bg-[#166FE5] text-white font-semibold text-sm py-2.5 rounded-xl transition flex items-center justify-center gap-2">
       <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M22.675 0h-21.35C.597 0 0 .597 0 1.325v21.351C0 23.403.597 24 1.325 24H12.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.73 0 1.323-.597 1.323-1.324V1.325C24 .597 23.403 0 22.675 0z"/></svg>
       Continue with Meta / Instagram
     </button>
@@ -2342,6 +2361,104 @@
     })();
 
     renderAll();
+  
+    // --- Supabase Auth Configuration ---
+    const SUPABASE_URL = 'https://iuuqfriuvbmkzcqohcxr.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml1dXFmcml1dmJta3pjcW9oY3hyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg0MDg4NTMsImV4cCI6MjExMzk4NDg1M30.866ry_o2n6DIYYtfkVDdSiveLCkBlXjQW63w7SS-sPw';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    function showAuthMsg(id, msg) {
+      const err = document.getElementById('login-error');
+      const ok = document.getElementById('login-status');
+      err.classList.add('hidden');
+      ok.classList.add('hidden');
+      const el = document.getElementById(id);
+      if (el) { el.textContent = msg; el.classList.remove('hidden'); }
+    }
+
+    function isAllowedWorkEmail(email) {
+      const parts = (email || '').trim().toLowerCase().split('@');
+      return parts.length === 2 && ALLOWED_DOMAINS.includes(parts[1]);
+    }
+
+    async function signInWithPassword() {
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+      if (!isAllowedWorkEmail(email)) {
+        return showAuthMsg('login-error', 'Only @eds-360.com and @emergingdefensesolutions.com emails are allowed.');
+      }
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) return showAuthMsg('login-error', error.message);
+
+      const role = SUPER_ADMINS.includes(email) ? 'Super Admin' : 'Team Member';
+      localStorage.setItem('eds360_user', JSON.stringify({ email, role }));
+      document.getElementById('auth-gate').classList.add('hidden');
+      toast('Signed in as ' + email + ' (' + role + ')');
+    }
+
+    async function signUpWithPassword() {
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+      if (!isAllowedWorkEmail(email)) {
+        return showAuthMsg('login-error', 'Only @eds-360.com and @emergingdefensesolutions.com emails can create accounts.');
+      }
+      if (!password || password.length < 8) {
+        return showAuthMsg('login-error', 'Password must be at least 8 characters.');
+      }
+      const { error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: 'https://c2c.eds-360.com/' }
+      });
+      if (error) return showAuthMsg('login-error', error.message);
+      showAuthMsg('login-status', 'Account created! Check your email to verify before signing in.');
+    }
+
+    async function resetPassword() {
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      if (!isAllowedWorkEmail(email)) {
+        return showAuthMsg('login-error', 'Enter your @eds-360.com or @emergingdefensesolutions.com email first.');
+      }
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: 'https://c2c.eds-360.com/'
+      });
+      if (error) return showAuthMsg('login-error', error.message);
+      showAuthMsg('login-status', 'Password reset email sent. Check your inbox.');
+    }
+
+    async function signInWithPasskey() {
+      if (!supabaseClient.auth.signInWithWebAuthn) {
+        return showAuthMsg('login-error', 'Passkeys require WebAuthn enabled in Supabase Auth settings.');
+      }
+      const { data, error } = await supabaseClient.auth.signInWithWebAuthn();
+      if (error) return showAuthMsg('login-error', error.message);
+      const email = (data?.user?.email || '').toLowerCase();
+      if (!isAllowedWorkEmail(email)) {
+        await supabaseClient.auth.signOut();
+        return showAuthMsg('login-error', 'Unauthorized email domain.');
+      }
+      const role = SUPER_ADMINS.includes(email) ? 'Super Admin' : 'Team Member';
+      localStorage.setItem('eds360_user', JSON.stringify({ email, role }));
+      document.getElementById('auth-gate').classList.add('hidden');
+      toast('Signed in with Passkey: ' + email);
+    }
+
+    async function signOut() {
+      await supabaseClient.auth.signOut();
+      localStorage.removeItem('eds360_user');
+      document.getElementById('auth-gate').classList.remove('hidden');
+      toast('Signed out.');
+    }
+
+    // Restore verified Supabase session on page load
+    supabaseClient.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user?.email && isAllowedWorkEmail(session.user.email)) {
+        const email = session.user.email.toLowerCase();
+        const role = SUPER_ADMINS.includes(email) ? 'Super Admin' : 'Team Member';
+        localStorage.setItem('eds360_user', JSON.stringify({ email, role }));
+        document.getElementById('auth-gate').classList.add('hidden');
+      }
+    });
   </script>
 </body>
 </html>
