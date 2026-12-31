@@ -1,0 +1,9 @@
+﻿# Social & Flyer Tracking Redirects
+/fb         https://emergingdefensesolutions.com/playbook/?utm_source=facebook&utm_medium=social&utm_campaign=eds_launch 302
+/li         https://emergingdefensesolutions.com/playbook/?utm_source=linkedin&utm_medium=social&utm_campaign=eds_launch 302
+/flyer      https://emergingdefensesolutions.com/playbook/?utm_source=flyer&utm_medium=direct&utm_campaign=eds_launch 302
+/etsy       https://eds360.etsy.com 302
+
+# Portal Shortcuts
+/resources  /resources.html 200
+/bundle     /bundle.html 200
